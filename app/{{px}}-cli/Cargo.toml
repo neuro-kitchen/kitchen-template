@@ -13,11 +13,15 @@ name = "{{px}}"
 path = "src/main.rs"
 
 [features]
+{%- if gpu %}
 default = ["wgpu", "cuda", "cpu"]
 wgpu = ["{{px}}/wgpu"]
 cpu = ["{{px}}/cpu"]
 cuda = ["{{px}}/cuda"]
 hip = ["{{px}}/hip"]
+{%- else %}
+default = []
+{%- endif %}
 
 [dependencies]
 {{px}}.workspace = true
@@ -25,7 +29,9 @@ hip = ["{{px}}/hip"]
 {{px}}-mcp.workspace = true
 anyhow.workspace = true
 clap.workspace = true
+{%- if gpu %}
 cubecl.workspace = true
+{%- endif %}
 serde_json.workspace = true
 toml.workspace = true
 tokio.workspace = true

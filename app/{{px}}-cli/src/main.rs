@@ -7,10 +7,12 @@ use {{px}}_cli::commands;
 #[derive(Parser, Debug)]
 #[command(name = "{{px}}", version, about = "{{description}}")]
 struct Cli {
+{%- if gpu %}
     /// Compute runtime: wgpu, cpu, cuda or hip, among those compiled in (default: the first usable,
     /// GPUs first; `doctor` shows which work on this machine)
     #[arg(long, global = true, env = "{{PX}}_RUNTIME")]
     runtime: Option<String>,
+{%- endif %}
 
     /// Show debug logs
     #[arg(short, long, global = true)]
@@ -22,7 +24,11 @@ struct Cli {
 
 #[derive(Subcommand, Debug)]
 enum Command {
+{%- if gpu %}
     /// What this build can do here: version, runtimes, and whether each works on this machine
+{%- else %}
+    /// What this build can do: version, formats, operations
+{%- endif %}
     Doctor,
     /// Run a pipeline spec (.toml or .json) over a file
     Run(commands::run::RunArgs),
@@ -42,12 +48,15 @@ fn main() {
 
     let result = match cli.command {
         Command::Doctor => commands::doctor::run(),
+{%- if gpu %}
         Command::Run(args) => commands::run::run(args, cli.runtime.as_deref()),
+{%- else %}
+        Command::Run(args) => commands::run::run(args),
+{%- endif %}
         Command::Spec(args) => commands::spec::run(args),
         Command::Session(args) => commands::session::run(args),
         Command::Mcp => commands::mcp(),
     };
-    // A program's last line: skips the GPU driver's teardown at exit (kitchen-compute `exit_now`)
     let status = match result {
         Ok(()) => 0,
         Err(e) => {
@@ -55,5 +64,10 @@ fn main() {
             1
         }
     };
+{%- if gpu %}
+    // A program's last line: skips the GPU driver's teardown at exit (kitchen-compute `exit_now`)
     {{px}}::core::compute::exit_now(status);
+{%- else %}
+    std::process::exit(status);
+{%- endif %}
 }

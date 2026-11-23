@@ -1,3 +1,4 @@
+{%- if gpu %}
 use {{px}}::core::compute::{ComputeTarget, env_name};
 
 /// Version, and each runtime: compiled in, usable here, and its device.
@@ -20,3 +21,19 @@ pub fn run() -> anyhow::Result<()> {
     }
     Ok(())
 }
+{%- else %}
+use {{px}}::io::Formats;
+use {{px}}::pipeline::run::Registry;
+
+/// Version, the formats it reads, the operations its pipelines run.
+pub fn run() -> anyhow::Result<()> {
+    println!("{} {}", env!("CARGO_PKG_NAME"), env!("CARGO_PKG_VERSION"));
+    let mut formats = Formats::builtin();
+    {{px}}_{{domain}}::register_formats(&mut formats);
+    println!("formats: {}", formats.names().join(", "));
+    let mut registry = Registry::builtin();
+    {{px}}_{{domain}}::register_ops(&mut registry);
+    println!("operations: {}", registry.names().join(", "));
+    Ok(())
+}
+{%- endif %}

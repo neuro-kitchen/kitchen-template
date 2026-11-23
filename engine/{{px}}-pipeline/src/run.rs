@@ -32,6 +32,11 @@ impl Registry {
         self.ops.insert(name, op);
     }
 
+    /// The operations' names, sorted.
+    pub fn names(&self) -> Vec<&'static str> {
+        self.ops.keys().copied().collect()
+    }
+
     fn get(&self, node: &Node) -> PipelineResult<OpFn> {
         self.ops.get(node.op.as_str()).copied().ok_or_else(|| PipelineError::UnknownOp {
             node: node.id.clone(),
@@ -92,6 +97,11 @@ impl Registry {
 
     pub fn register(&mut self, name: &'static str, op: OpFn) {
         self.ops.insert(name, op);
+    }
+
+    /// The operations' names, sorted.
+    pub fn names(&self) -> Vec<&'static str> {
+        self.ops.keys().copied().collect()
     }
 
     fn get(&self, node: &Node) -> PipelineResult<OpFn> {
