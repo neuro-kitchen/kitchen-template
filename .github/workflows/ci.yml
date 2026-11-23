@@ -78,6 +78,7 @@ jobs:
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
         with:
           cache-directories: ~/.local/share/tracel
+      # Read only by a project that computes on the GPU (kitchen.toml `gpu`)
       - name: Tests on the CPU runtime only (<PREFIX>_TEST_RUNTIMES=cpu, prefix from kitchen.toml)
         run: |
           prefix=$(sed -n 's/^env_prefix *= *"\(.*\)"/\1/p' kitchen.toml)
