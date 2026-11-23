@@ -1,0 +1,15 @@
+[package]
+name = "{{px}}-py-{{domain}}"
+description = "Python bindings of {{px}}-{{domain}}: the `{{px}}.{{domain}}` submodule"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+authors.workspace = true
+license.workspace = true
+repository.workspace = true
+publish = false
+
+[dependencies]
+{{px}}-{{domain}}.workspace = true
+pyo3.workspace = true
+pyo3-stub-gen.workspace = true
