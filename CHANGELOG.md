@@ -7,4 +7,4 @@ All notable changes, newest first. Versions follow [Semantic Versioning](https:/
 
 ### Added
 
-- Project created from [kitchen-template](https://github.com/neuro-kitchen/kitchen-template) 0.1.0.
+- Project created from [kitchen-template](https://github.com/neuro-kitchen/kitchen-template) 0.2.0.

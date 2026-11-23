@@ -19,6 +19,7 @@ cargo-generate asks for:
 | `px` | `dspk` | crate names (`dspk-core`), the Python package, the CLI binary |
 | `PX` | `DSPK` | environment variables (`DSPK_RUNTIME`) |
 | `domain` | `synapse` | the domain crate, its app plugin and Python submodule |
+| `gpu` | yes / no | whether it computes on the GPU (CubeCL); see below |
 | `description` | one line | manifests, README, docs, CLI `--help` |
 | `copyright_holder`, `github_author`, `year` | | licences, manifests, CITATION.cff |
 
@@ -28,8 +29,24 @@ Then, in the new project:
 UPDATE_SCHEMAS=1 cargo xtask test -- committed_schema_is_current   # writes docs/public/schemas/*.json
 cargo xtask check-layers
 cargo xtask build && cargo xtask test
-git add -A && git commit -m "chore: project from kitchen-template 0.1.0"
+git add -A && git commit -m "chore: project from kitchen-template 0.2.0"
 ```
+
+## With or without a GPU
+
+The `gpu` question decides how the project computes. Everything else (layers, contracts, front
+ends, CI) is the same.
+
+| | `gpu = true` (dsp-kitchen, lucem) | `gpu = false` (garnish, kitchen-orchestrate) |
+|---|---|---|
+| `<px>-core` | re-exports `kitchen-compute`; `Shape::device_len` checks the 32-bit limit | types and errors only |
+| `<px>-ops` | CubeCL kernels with their launchers, tested on every runtime | host functions over slices, tested against a reference |
+| `cargo xtask new-op` | launcher, kernel, per-runtime test | operation and test |
+| pipeline, CLI, Python | device buffers; `--runtime`, `{{PX}}_RUNTIME`, `.runtime` | host values; no runtime choice |
+| benchmarks, image | kernel timings; NVIDIA and Mesa image stages | none; a plain image |
+
+`kitchen.toml` records the answer (`gpu`), and the copied-as-is workflows and xtask read it from
+there.
 
 ## What you get
 
@@ -70,6 +87,9 @@ server built on kitchen-net.
 
 **Written, never compiled.** The session that wrote it had no build or test step. What was
 checked:
+- both variants (`gpu` yes and no) are rendered and checked;
+- with a GPU, the rendering equals the 0.1.0 template's, byte for byte, apart from the intended
+  changes;
 - every manifest of a rendered project parses (`cargo metadata`);
 - every Rust file parses and is formatted (`rustfmt`);
 - every placeholder is a known one;
@@ -87,3 +107,6 @@ which compile.
   braces, or a shell `${{…}}`, breaks generation.
 - Bump `version` in `kitchen.toml` [template] when projects should notice a change, and note it in
   a CHANGELOG entry.
+- `{% if gpu %}` blocks: render and check both variants before committing. Tags that strip
+  whitespace (`{%-`) also swallow a blank line before them: put the blank line after the tag
+  instead, and use `{%- if gpu -%}` when a whole file starts with the condition.
