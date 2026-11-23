@@ -1,0 +1,63 @@
+# Contributing to {{px}}
+
+Thanks for helping. Issues are welcome for bugs, for results that differ from their reference, and
+for features (the forms ask for what we need to reproduce). For a security problem, see
+[SECURITY.md](SECURITY.md) instead.
+
+## Setup
+
+```bash
+git clone https://github.com/neuro-kitchen/{{project-name}} && cd {{project-name}}
+uv sync                                   # Python development environment
+cargo xtask build                         # every crate, wgpu + CUDA + CPU runtimes, --profile validate
+cd bindings/python && uv run --project ../.. maturin develop --profile validate && cd ../..
+```
+
+CUDA and HIP are loaded at run time, so you don't need a toolkit to build. The CPU runtime
+downloads a prebuilt LLVM on its first build.
+
+## One build
+
+`cargo xtask build` and `cargo xtask test` (short forms: `cargo vb`, `cargo vt`) always use the
+same profile and features. Any other combination recompiles CubeCL and wgpu from scratch. So:
+
+- **Narrow tests by name:** `cargo xtask test -- view:: budget::`. Never use `-p`, which takes
+  other features and rebuilds.
+- **Pick runtimes at run time:** `{{PX}}_TEST_RUNTIMES=cuda` (or `wgpu`, `cpu`).
+- **Timings:** run `cargo xtask test -- --ignored --nocapture bench_` in a fresh process. See
+  [benchmarks](benchmarks/README.md).
+
+## Tests
+
+- Every kernel is tested on every runtime compiled in, against a host reference. CI has no GPU and
+  runs only the CPU runtime, so run the GPU runtimes locally when you change a kernel.
+- If a kernel has several implementations (vector widths, tiles), it's autotuned. Test each choice
+  against the scalar one.
+- A new operation: `cargo xtask new-op <name>` writes the launcher, the kernel and its runtime
+  test, and registers them.
+
+## Code
+
+- Follow [ARCHITECTURE.md](ARCHITECTURE.md): layers, contracts, conventions.
+  `cargo xtask check-layers` must pass.
+- Match the surrounding code: naming, comment density, module layout.
+- Commit messages: `type(scope): summary`. The body says what changed and how it was checked.
+
+## Working on kitchen at the same time
+
+The shared crates (`kitchen-compute`, `kitchen-ui`, `kitchen-shell`) come from crates.io. To use
+a local kitchen checkout, put a `.cargo/config.toml` in the folder that holds both checkouts.
+Cargo reads it from parent folders, so this repository's own committed config stays untouched:
+
+```toml
+[patch.crates-io]
+kitchen-compute = { path = "kitchen/crates/kitchen-compute" }
+kitchen-ui = { path = "kitchen/crates/kitchen-ui" }
+kitchen-shell = { path = "kitchen/crates/kitchen-shell" }
+```
+
+## Licences
+
+{{px}} is MIT OR Apache-2.0. Code ported from another project lives in `third_party/` under its
+upstream's licence (see [ARCHITECTURE.md](ARCHITECTURE.md#licences)). By contributing, you agree
+that your contribution is licensed the same way as the code it changes.
