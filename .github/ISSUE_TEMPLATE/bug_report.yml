@@ -5,8 +5,13 @@ body:
   - type: markdown
     attributes:
       value: |
+{%- if gpu %}
         Thanks for reporting. Results that run but look wrong (against a reference, or another
         runtime) have their own form: **Wrong or different results**.
+{%- else %}
+        Thanks for reporting. Results that run but look wrong (against a reference) have their own
+        form: **Wrong or different results**.
+{%- endif %}
   - type: textarea
     id: what
     attributes:
@@ -36,6 +41,7 @@ body:
         - An agent (MCP)
     validations:
       required: true
+{%- if gpu %}
   - type: dropdown
     id: runtime
     attributes:
@@ -49,6 +55,7 @@ body:
         - Not sure
     validations:
       required: true
+{%- endif %}
   - type: input
     id: version
     attributes:
@@ -60,7 +67,7 @@ body:
     id: environment
     attributes:
       label: Environment
-      description: OS, GPU and driver version, Python version. `{{px}} doctor` prints most of it.
+      description: OS{% if gpu %}, GPU and driver version{% endif %}, Python version. `{{px}} doctor` prints most of it.
       render: text
   - type: textarea
     id: logs
