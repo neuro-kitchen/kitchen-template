@@ -10,11 +10,15 @@ repository.workspace = true
 readme.workspace = true
 
 [features]
+{%- if gpu %}
 default = ["wgpu", "cuda", "cpu"]
 wgpu = ["{{px}}-ops/wgpu"]
 cpu = ["{{px}}-ops/cpu"]
 cuda = ["{{px}}-ops/cuda"]
 hip = ["{{px}}-ops/hip"]
+{%- else %}
+default = []
+{%- endif %}
 
 [dependencies]
 {{px}}-core.workspace = true

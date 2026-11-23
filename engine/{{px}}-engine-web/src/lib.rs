@@ -1,6 +1,11 @@
 //! The {{px}} engine in a browser worker: what `{{px}} serve` is to a page served by a server, this
+{%- if gpu %}
 //! is to a page that runs alone (GitHub Pages). It runs in a dedicated web worker, so it can own the
 //! browser's WebGPU device (a device belongs to the thread that made it) while the page draws.
+{%- else %}
+//! is to a page that runs alone (GitHub Pages). It runs in a dedicated web worker, so the page keeps
+//! drawing while it computes.
+{%- endif %}
 //!
 //! The page sends the same requests it sends a server (`{{px}}-stream`) and gets the same answers,
 //! so the app's web build (`{{px}}-app-web`) does not know which one it talks to.
@@ -8,6 +13,7 @@
 
 use wasm_bindgen::prelude::*;
 
+{%- if gpu %}
 /// Start-up: the compute layer's prefix, then the browser's GPU (asynchronous in a browser).
 #[wasm_bindgen]
 pub async fn start() -> Result<(), JsValue> {
@@ -20,6 +26,14 @@ pub async fn start() -> Result<(), JsValue> {
 pub fn gpu_lost() -> Option<String> {
     {{px}}_core::compute::browser_gpu_lost()
 }
+{%- else %}
+/// Start-up (asynchronous, as a worker's start-up may need to be later).
+#[wasm_bindgen]
+pub async fn start() -> Result<(), JsValue> {
+    {{px}}_core::init();
+    Ok(())
+}
+{%- endif %}
 
 /// The node ids of a pipeline spec (JSON) in the order they run, or why it cannot run.
 #[wasm_bindgen]

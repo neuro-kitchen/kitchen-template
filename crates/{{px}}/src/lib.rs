@@ -6,8 +6,13 @@
 //!
 //! ```no_run
 //! {{px}}::init();
+{%- if gpu %}
 //! let target = {{px}}::core::compute::ComputeTarget::from_env().expect("a runtime");
 //! println!("running on {target}");
+{%- else %}
+//! let scaled = {{px}}::ops::scale::scale(&[1.0f32, 2.0], {{px}}::ops::scale::Scale { factor: 2.0, offset: 0.0 });
+//! assert_eq!(scaled, [2.0, 4.0]);
+{%- endif %}
 //! ```
 
 pub use {{px}}_core as core;
