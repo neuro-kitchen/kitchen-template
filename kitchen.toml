@@ -8,6 +8,9 @@ name = "{{project-name}}"
 prefix = "{{px}}"
 # Environment variables are `{{PX}}_*` (kitchen-compute's prefix, set in {{px}}-core::init)
 env_prefix = "{{PX}}"
+# Computes on the GPU (CubeCL kernels through kitchen-compute); `cargo xtask new-op` writes a
+# kernel when true, a host operation when false
+gpu = {{gpu}}
 domain = "{{domain}}"
 # The licence of every crate not listed under [rules.isolated]
 license = "MIT OR Apache-2.0"
@@ -73,7 +76,7 @@ crates = ["{{px}}-cli", "{{px}}-app", "{{px}}-app-web", "{{px}}-py", "{{px}}-py-
 [[layers]]
 name = "tools"
 # Never published
-crates = ["xtask", "{{px}}-benchmarks"]
+crates = ["xtask"{% if gpu %}, "{{px}}-benchmarks"{% endif %}]
 
 [rules]
 # Dependencies no workspace crate may name directly, and what to use instead. Polars comes only

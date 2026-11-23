@@ -32,6 +32,11 @@ type = "string"
 prompt = "The domain crate's name (lowercase, e.g. synapse, hist)"
 regex = "^[a-z][a-z0-9]{1,15}$"
 
+[placeholders.gpu]
+type = "bool"
+prompt = "Does it compute on the GPU (CubeCL kernels)? No for tools whose work is tables, statistics or orchestration"
+default = true
+
 [placeholders.description]
 type = "string"
 prompt = "One line: what the project does"
@@ -51,3 +56,11 @@ default = "jesusdpa1"
 type = "string"
 prompt = "Copyright year"
 default = "2026"
+
+# Without a GPU: no CubeCL kernels, no kernel benchmarks; operations run on the host
+[conditional.'gpu == false']
+ignore = [
+    "crates/{{px}}-ops/src/element.rs",
+    "crates/{{px}}-ops/src/scale/kernels.rs",
+    "benchmarks/kernels",
+]

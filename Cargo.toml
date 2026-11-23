@@ -35,7 +35,9 @@ members = [
     "bindings/python/{{px}}-py-core",
     "bindings/python/{{px}}-py-{{domain}}",
     # Never published
+{%- if gpu %}
     "benchmarks/kernels",
+{%- endif %}
     "xtask",
 ]
 
@@ -67,11 +69,15 @@ readme = "README.md"
 {{px}}-py-{{domain}} = { path = "bindings/python/{{px}}-py-{{domain}}", default-features = false }
 
 # ---- neuro-kitchen shared crates (github.com/neuro-kitchen/kitchen), from crates.io ----
-# All from one kitchen release: kitchen-ui and kitchen-shell share one `Theme` global, and
-# kitchen-compute pins the CubeCL every crate here uses. Working on kitchen at the same time: put
-# a [patch.crates-io] in a `.cargo/config.toml` in the folder that holds both checkouts (cargo
+# All from one kitchen release: kitchen-ui and kitchen-shell share one `Theme` global
+{%- if gpu %}, and
+# kitchen-compute pins the CubeCL every crate here uses
+{%- endif %}. Working on kitchen at the same time:
+# put a [patch.crates-io] in a `.cargo/config.toml` in the folder that holds both checkouts (cargo
 # reads it from the parent folders too), e.g. `kitchen-ui = { path = "kitchen/crates/kitchen-ui" }`.
-kitchen-compute = { version = "0.0.1", default-features = false }
+{%- if gpu %}
+kitchen-compute = { version = "0.0.8", default-features = false }
+{%- endif %}
 kitchen-ui = "0.0.8"
 kitchen-shell = "0.0.8"
 # In kitchen, not yet on crates.io: kitchen-net (a server's certificate authority, pairing with a
@@ -81,6 +87,8 @@ kitchen-shell = "0.0.8"
 # kitchen-net = "0.0.8"
 # kitchen-hub = "0.0.8"
 # kitchen-table = "0.0.1"
+
+{%- if gpu %}
 
 # ---- Compute ----
 # The version kitchen-compute is built with: crates with `#[cube]` kernels name it themselves (the
@@ -95,6 +103,11 @@ half = "2.7.1"
 num-traits = "0.2.19"
 num-complex = "0.4.6"
 safetensors = "0.8.0"
+{%- else %}
+
+# ---- Numbers ----
+num-traits = "0.2.19"
+{%- endif %}
 
 # ---- Tables: Polars only through kitchen-table (kitchen.toml [rules] forbids naming polars). Add
 # `kitchen-table` above when the first crate needs data frames ----
@@ -192,6 +205,8 @@ opt-level = 1
 [profile.dev.package."*"]
 opt-level = 3
 
+{%- if gpu %}
+
 # wgpu-core's lock tracing (debug assertions only) aborts when a CubeCL device runner shuts down at
 # exit (kitchen-compute `shutdown_devices`). Only wgpu-core's internal checks are off; ours stay on.
 [profile.dev.package.wgpu-core]
@@ -202,3 +217,4 @@ debug-assertions = false
 # Validation stays opt-in (cubecl-wgpu's `vulkan-validate` feature).
 [profile.dev.package.wgpu-types]
 debug-assertions = false
+{%- endif %}
