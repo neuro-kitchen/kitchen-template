@@ -1,0 +1,36 @@
+name: Wrong or different results
+description: It runs, but the output differs from its reference or from another runtime
+labels: ["results"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        {{px}} aims to match its references (float32 on the device, so differences around 1e-6 of
+        the data's range are expected). Every runtime should give the same result up to rounding.
+  - type: textarea
+    id: compare
+    attributes:
+      label: What you compared
+      description: The {{px}} call and the reference call, with their parameters.
+      render: python
+    validations:
+      required: true
+  - type: textarea
+    id: difference
+    attributes:
+      label: How large is the difference
+      description: Max absolute / relative error. A plot helps.
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: "{{px}} version and runtime"
+      placeholder: "0.0.1, CUDA (does another runtime give the same result?)"
+    validations:
+      required: true
+  - type: textarea
+    id: data
+    attributes:
+      label: Data
+      description: How to get data that shows it (synthetic is best). Do not attach data you may not share.
