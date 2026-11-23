@@ -1,0 +1,24 @@
+[package]
+name = "{{px}}-ops"
+description = "{{px}} operations: CubeCL kernels and their launchers, each tested on every runtime against a host reference"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+authors.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[features]
+default = ["wgpu", "cuda", "cpu"]
+wgpu = ["{{px}}-core/wgpu"]
+cpu = ["{{px}}-core/cpu"]
+cuda = ["{{px}}-core/cuda"]
+hip = ["{{px}}-core/hip"]
+
+[dependencies]
+{{px}}-core = { workspace = true, features = ["compute"] }
+# Named here, not only through kitchen-compute's re-export: `#[cube]` expands to `cubecl::…` paths
+cubecl.workspace = true
+num-traits.workspace = true
+thiserror.workspace = true
+tracing.workspace = true
