@@ -4,9 +4,11 @@ use thiserror::Error;
 /// (`#[error(transparent)] Core(#[from] CoreError)`), so `?` works across the layers.
 #[derive(Debug, Clone, PartialEq, Eq, Error)]
 pub enum CoreError {
+{%- if gpu %}
     /// Choosing a runtime, or a buffer past the kernels' 32-bit index range.
     #[error(transparent)]
     Compute(#[from] kitchen_compute::ComputeError),
+{%- endif %}
     /// A setting or argument that cannot work, said in words a user can act on.
     #[error("{0}")]
     InvalidConfig(String),

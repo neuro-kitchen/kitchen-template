@@ -3,8 +3,10 @@ use serde::{Deserialize, Serialize};
 use crate::{CoreError, CoreResult};
 
 /// The dimensions of the base data, outermost first (e.g. `[rows, cols]`: channels × samples, or
-/// image rows × columns). Rename and extend it for the project's data, keeping the check: a shape
-/// that reaches the device must fit one buffer ([`Shape::device_len`]).
+/// image rows × columns). Rename and extend it for the project's data
+{%- if gpu %}, keeping the check: a shape
+/// that reaches the device must fit one buffer ([`Shape::device_len`])
+{%- endif %}.
 #[derive(Debug, Clone, PartialEq, Eq, Hash, Serialize, Deserialize)]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 pub struct Shape {
@@ -25,11 +27,14 @@ impl Shape {
         self.len() == 0
     }
 
+{%- if gpu %}
+
     /// Number of values, refused when one device buffer cannot hold them (kernels index with 32
     /// bits): split the data into batches instead.
     pub fn device_len(&self, what: &str) -> CoreResult<usize> {
         Ok(kitchen_compute::device_elements(what, &self.dims)?)
     }
+{%- endif %}
 
     /// `Ok` when `other` has the same dimensions.
     pub fn expect(&self, other: &Shape) -> CoreResult<()> {
@@ -46,11 +51,13 @@ mod tests {
     use super::*;
 
     #[test]
-    fn sizes_and_device_limits() {
+    fn sizes_and_shapes() {
         let shape = Shape::new([3, 1024]);
         assert_eq!(shape.len(), 3072);
+{%- if gpu %}
         assert_eq!(shape.device_len("block").unwrap(), 3072);
         assert!(Shape::new([2, 65_536, 65_536]).device_len("block").is_err());
+{%- endif %}
         assert!(shape.expect(&Shape::new([3, 1024])).is_ok());
         assert!(shape.expect(&Shape::new([1024, 3])).is_err());
     }
