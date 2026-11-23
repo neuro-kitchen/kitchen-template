@@ -9,14 +9,22 @@ license.workspace = true
 repository.workspace = true
 
 [features]
+{%- if gpu %}
 default = ["wgpu", "cuda", "cpu"]
 wgpu = ["{{px}}-core/wgpu"]
 cpu = ["{{px}}-core/cpu"]
 cuda = ["{{px}}-core/cuda"]
 hip = ["{{px}}-core/hip"]
+{%- else %}
+default = []
+{%- endif %}
 
 [dependencies]
+{%- if gpu %}
 {{px}}-core = { workspace = true, features = ["compute"] }
+{%- else %}
+{{px}}-core.workspace = true
+{%- endif %}
 # Generic formats; domain formats come from plugins
 {{px}}-io.workspace = true
 # Pipeline operations; domain operations come from plugins

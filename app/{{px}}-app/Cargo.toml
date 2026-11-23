@@ -9,11 +9,15 @@ license.workspace = true
 repository.workspace = true
 
 [features]
+{%- if gpu %}
 default = ["wgpu", "cuda", "cpu", "{{domain}}"]
 wgpu = ["{{px}}-app-core/wgpu"]
 cpu = ["{{px}}-app-core/cpu"]
 cuda = ["{{px}}-app-core/cuda"]
 hip = ["{{px}}-app-core/hip"]
+{%- else %}
+default = ["{{domain}}"]
+{%- endif %}
 # The domain inside the app (plugins/app/{{px}}-app-{{domain}})
 {{domain}} = ["dep:{{px}}-app-{{domain}}"]
 
