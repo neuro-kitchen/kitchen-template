@@ -1,0 +1,21 @@
+[package]
+name = "{{px}}-engine-web"
+description = "The {{px}} engine in a browser worker (WebAssembly; empty on other targets): for a page that runs alone, without a server"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+authors.workspace = true
+license.workspace = true
+repository.workspace = true
+publish = false
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[target.'cfg(target_family = "wasm")'.dependencies]
+# WebGPU only: a browser has no CUDA, and no threads for the CPU runtime in this worker
+{{px}}-core = { workspace = true, features = ["wgpu"] }
+{{px}}-pipeline = { workspace = true, default-features = false }
+serde_json.workspace = true
+wasm-bindgen.workspace = true
+wasm-bindgen-futures.workspace = true
