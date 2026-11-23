@@ -18,6 +18,13 @@ pub struct Kitchen {
 pub struct Project {
     pub prefix: String,
     pub license: String,
+    /// Computes on the GPU: `new-op` writes a kernel, else a host operation.
+    #[serde(default = "yes")]
+    pub gpu: bool,
+}
+
+fn yes() -> bool {
+    true
 }
 
 #[derive(Debug, Deserialize)]
