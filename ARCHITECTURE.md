@@ -29,17 +29,26 @@ facade         {{px}}
 domain         {{px}}-{{domain}}
 engine         {{px}}-pipeline  {{px}}-session  {{px}}-view
 library        {{px}}-ops  {{px}}-io  {{px}}-hub
-core           {{px}}-core   (→ kitchen-compute)
+core           {{px}}-core{% if gpu %}   (→ kitchen-compute){% endif %}
 ```
 
 ### What each layer owns
 
-- **core**: the project's base data type, its shape and units, and its error type. It re-exports
-  `kitchen-compute` as `{{px}}_core::compute` and provides `init()`. **No domain concepts here.**
+- **core**: the project's base data type, its shape and units, and its error type.
+{%- if gpu %} It re-exports
+  `kitchen-compute` as `{{px}}_core::compute` and provides `init()`.
+{%- else %} It provides
+  `init()`.
+{%- endif %} **No domain concepts here.**
   In dsp-kitchen, recordings, time and channel masks grew into `dspk-core`. They belong in the
   domain crate, or in `{{px}}-io` if they're a format concern.
+{%- if gpu %}
 - **library**: kernels (`{{px}}-ops`), formats (`{{px}}-io`) and the catalog of downloadable
   artifacts (`{{px}}-hub`). Algorithm code takes a CubeCL `Client` and never inspects the device.
+{%- else %}
+- **library**: operations (`{{px}}-ops`), formats (`{{px}}-io`) and the catalog of downloadable
+  artifacts (`{{px}}-hub`).
+{%- endif %}
 - **engine**: the pipeline (a graph of ops as data, run on any target), the **session document**
   (what the app, the CLI and an agent all read and edit), and views (pyramids or envelopes for
   display).
@@ -97,6 +106,7 @@ spec** and **the wire protocol**. Old files must keep opening. Each of them has:
 ## Conventions
 
 These are the lessons both projects learned:
+{%- if gpu %}
 
 - **One build.** Everything uses `--profile validate` with the default features (wgpu + CUDA +
   CPU). Build and test only through `cargo xtask build` / `cargo xtask test`. Narrow tests by name
@@ -109,12 +119,23 @@ These are the lessons both projects learned:
   a runtime test.
 - **One concept per module.** Kernels live in a `kernels.rs` (or `kernels/`) beside the code that
   launches them.
+{%- else %}
+- **One build.** Everything uses `--profile validate`. Build and test only through
+  `cargo xtask build` / `cargo xtask test`. Narrow tests by name (`cargo xtask test -- <module>::`),
+  never with `-p`: a package subset resolves features differently and rebuilds.
+- **Every operation is tested against a reference:** a direct computation, or SciPy's /
+  statsmodels' results kept as fixtures. `cargo xtask new-op <name>` lays out an operation and its
+  test.
+- **One concept per module.**
+{%- endif %}
 - **Every tunable value is a setting with a visible default:** a config field, or a Python keyword
   with its default in the signature. Never a constant buried in a function.
+{%- if gpu %}
 - **Kernels use 32-bit indices.** Sizes are checked where they're chosen
   (`kitchen_compute::device_elements`).
 - **Programs end with `kitchen_compute::exit_now`** once their results are written, which skips
   the GPU driver's teardown races. Libraries never call it.
+{%- endif %}
 - **Commit messages:** `type(scope): summary` (`feat`, `fix`, `perf`, `docs`, `test`, `ci`,
   `refactor`, `chore`). The body says what changed and how it was checked.
 

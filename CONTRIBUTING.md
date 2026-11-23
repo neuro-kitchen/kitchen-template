@@ -9,25 +9,37 @@ for features (the forms ask for what we need to reproduce). For a security probl
 ```bash
 git clone https://github.com/neuro-kitchen/{{project-name}} && cd {{project-name}}
 uv sync                                   # Python development environment
+{%- if gpu %}
 cargo xtask build                         # every crate, wgpu + CUDA + CPU runtimes, --profile validate
+{%- else %}
+cargo xtask build                         # every crate, --profile validate
+{%- endif %}
 cd bindings/python && uv run --project ../.. maturin develop --profile validate && cd ../..
 ```
+{%- if gpu %}
 
 CUDA and HIP are loaded at run time, so you don't need a toolkit to build. The CPU runtime
 downloads a prebuilt LLVM on its first build.
+{%- endif %}
 
 ## One build
 
 `cargo xtask build` and `cargo xtask test` (short forms: `cargo vb`, `cargo vt`) always use the
-same profile and features. Any other combination recompiles CubeCL and wgpu from scratch. So:
+same profile and features. Any other combination recompiles
+{%- if gpu %} CubeCL and wgpu
+{%- else %} the dependencies
+{%- endif %} from scratch. So:
 
 - **Narrow tests by name:** `cargo xtask test -- view:: budget::`. Never use `-p`, which takes
   other features and rebuilds.
+{%- if gpu %}
 - **Pick runtimes at run time:** `{{PX}}_TEST_RUNTIMES=cuda` (or `wgpu`, `cpu`).
 - **Timings:** run `cargo xtask test -- --ignored --nocapture bench_` in a fresh process. See
   [benchmarks](benchmarks/README.md).
+{%- endif %}
 
 ## Tests
+{%- if gpu %}
 
 - Every kernel is tested on every runtime compiled in, against a host reference. CI has no GPU and
   runs only the CPU runtime, so run the GPU runtimes locally when you change a kernel.
@@ -35,6 +47,13 @@ same profile and features. Any other combination recompiles CubeCL and wgpu from
   against the scalar one.
 - A new operation: `cargo xtask new-op <name>` writes the launcher, the kernel and its runtime
   test, and registers them.
+{%- else %}
+
+- Every operation is tested against a reference: a direct computation, or SciPy's / statsmodels'
+  results kept as fixtures.
+- A new operation: `cargo xtask new-op <name>` writes the operation and its test, and registers
+  them.
+{%- endif %}
 
 ## Code
 
@@ -45,13 +64,15 @@ same profile and features. Any other combination recompiles CubeCL and wgpu from
 
 ## Working on kitchen at the same time
 
-The shared crates (`kitchen-compute`, `kitchen-ui`, `kitchen-shell`) come from crates.io. To use
+The shared crates ({% if gpu %}`kitchen-compute`, {% endif %}`kitchen-ui`, `kitchen-shell`) come from crates.io. To use
 a local kitchen checkout, put a `.cargo/config.toml` in the folder that holds both checkouts.
 Cargo reads it from parent folders, so this repository's own committed config stays untouched:
 
 ```toml
 [patch.crates-io]
+{%- if gpu %}
 kitchen-compute = { path = "kitchen/crates/kitchen-compute" }
+{%- endif %}
 kitchen-ui = { path = "kitchen/crates/kitchen-ui" }
 kitchen-shell = { path = "kitchen/crates/kitchen-shell" }
 ```

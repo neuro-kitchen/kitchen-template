@@ -1,19 +1,32 @@
 # {{project-name}}
+{%- if gpu %}
 
 {{description}}: written once in [CubeCL](https://github.com/tracel-ai/cubecl) and run on any GPU
 (wgpu: Vulkan, Metal, DirectX 12; CUDA; ROCm / HIP) or the CPU, with the device chosen at run time.
+{%- else %}
+
+{{description}}.
+{%- endif %}
 One engine behind a Rust library, a Python package, a command line, a desktop app, a browser viewer
 and tools for agents (MCP).
 
 ```bash
 pip install {{px}}            # Python
 cargo add {{px}}              # Rust
+{%- if gpu %}
 {{px}} doctor                 # which runtimes and devices this machine has
+{%- else %}
+{{px}} doctor                 # what this build can do: formats, operations
+{%- endif %}
 ```
 
 ```python
 import {{px}}
+{%- if gpu %}
 print({{px}}.runtime.available())
+{%- else %}
+print({{px}}.ops.scale([1.0, 2.0], factor=2.0))
+{%- endif %}
 ```
 
 ## Layout

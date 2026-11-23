@@ -4,7 +4,7 @@ description: "{{description}}"
 template: splash
 hero:
   title: {{px}}
-  tagline: "{{description}}, on any GPU or the CPU, from Python, Rust, the command line, an app or an agent."
+  tagline: "{{description}}{% if gpu %}, on any GPU or the CPU{% endif %}, from Python, Rust, the command line, an app or an agent."
   actions:
     - text: Get started
       link: learn/get-started/

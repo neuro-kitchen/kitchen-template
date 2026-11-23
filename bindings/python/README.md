@@ -8,8 +8,8 @@
 ```python
 import numpy as np
 import {{px}}
-
 {%- if gpu %}
+
 print({{px}}.runtime.available())          # e.g. ['cuda', 'wgpu', 'cpu']
 y = {{px}}.ops.scale(np.arange(8, dtype=np.float32), factor=0.5, offset=-1.0)
 {%- else %}
