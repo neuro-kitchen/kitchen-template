@@ -63,4 +63,5 @@ ignore = [
     "crates/{{px}}-ops/src/element.rs",
     "crates/{{px}}-ops/src/scale/kernels.rs",
     "benchmarks/kernels",
+    "bindings/python/{{px}}-py-core/src/runtime.rs",
 ]

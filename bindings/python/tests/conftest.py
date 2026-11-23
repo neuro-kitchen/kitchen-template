@@ -1,3 +1,4 @@
+{%- if gpu %}
 """Shared test settings.
 
 ``RUNTIMES``: the usable runtimes, limited by ``{{PX}}_TEST_RUNTIMES`` (comma-separated names) when
@@ -25,3 +26,6 @@ RUNTIMES = selected_runtimes()
 
 if RUNTIMES:
     {{px}}.runtime.set(RUNTIMES[0])
+{%- else %}
+"""Shared test settings (none yet)."""
+{%- endif %}
