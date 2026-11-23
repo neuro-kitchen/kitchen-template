@@ -4,8 +4,8 @@ pub mod doctor;
 pub mod run;
 pub mod session;
 pub mod spec;
-
 {%- if gpu %}
+
 use {{px}}::core::compute::ComputeTarget;
 
 /// The runtime asked for (checked), else the first usable one.

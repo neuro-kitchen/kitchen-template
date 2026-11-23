@@ -1,4 +1,4 @@
-{%- if gpu %}
+{%- if gpu -%}
 //! Running a spec on a device: each node's operation, looked up by name in a [`Registry`], over
 //! device buffers. Element-wise chains for now: one input per node, every buffer the input's
 //! length. Operations with other shapes register their own output sizes when they come.
@@ -66,7 +66,7 @@ pub fn run(
     outputs.remove(INPUT);
     Ok(outputs)
 }
-{%- else %}
+{%- else -%}
 //! Running a spec: each node's operation, looked up by name in a [`Registry`], over host values.
 //! Element-wise chains for now: one input per node, every output the input's length. Operations
 //! with other shapes register their own output sizes when they come.
@@ -138,8 +138,8 @@ pub fn param_f64(node: &Node, name: &str, default: f64) -> PipelineResult<f64> {
         }),
     }
 }
-
 {%- if gpu %}
+
 fn run_scale(client: &Client, input: &Handle, output: &Handle, len: usize, node: &Node) -> PipelineResult<()> {
     let defaults = Scale::default();
     let params = Scale {

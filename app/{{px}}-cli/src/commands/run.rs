@@ -22,8 +22,8 @@ pub struct RunArgs {
     #[arg(short, long)]
     output: PathBuf,
 }
-
 {%- if gpu %}
+
 /// Reads the whole input, runs the spec on the device, writes one node's output.
 pub fn run(args: RunArgs, runtime: Option<&str>) -> anyhow::Result<()> {
     let spec = read(&args.spec)?;

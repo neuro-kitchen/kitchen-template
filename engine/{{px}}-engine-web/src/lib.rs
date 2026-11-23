@@ -12,8 +12,8 @@
 #![cfg(target_family = "wasm")]
 
 use wasm_bindgen::prelude::*;
-
 {%- if gpu %}
+
 /// Start-up: the compute layer's prefix, then the browser's GPU (asynchronous in a browser).
 #[wasm_bindgen]
 pub async fn start() -> Result<(), JsValue> {

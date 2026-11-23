@@ -1,4 +1,4 @@
-{%- if gpu %}
+{%- if gpu -%}
 //! {{px}} operations. One concept per module; each module holds its launcher (`execute_*`, host
 //! side: sizes, geometry, launch) in `mod.rs` and its `#[cube]` kernels in `kernels.rs` beside it.
 //! Every operation has a test in `tests/it/` that compares it with a host reference on every
@@ -14,7 +14,7 @@ mod error;
 
 pub use element::{Element, cast};
 pub use error::{OpsError, OpsResult};
-{%- else %}
+{%- else -%}
 //! {{px}} operations, on the host. One concept per module (`mod.rs`); every operation has a test
 //! in `tests/it/` that compares it with a reference (a direct computation, or SciPy's /
 //! statsmodels' results kept as fixtures).

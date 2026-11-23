@@ -26,7 +26,6 @@ impl Shape {
     pub fn is_empty(&self) -> bool {
         self.len() == 0
     }
-
 {%- if gpu %}
 
     /// Number of values, refused when one device buffer cannot hold them (kernels index with 32

@@ -87,7 +87,6 @@ kitchen-shell = "0.0.8"
 # kitchen-net = "0.0.8"
 # kitchen-hub = "0.0.8"
 # kitchen-table = "0.0.1"
-
 {%- if gpu %}
 
 # ---- Compute ----
@@ -204,7 +203,6 @@ opt-level = 1
 
 [profile.dev.package."*"]
 opt-level = 3
-
 {%- if gpu %}
 
 # wgpu-core's lock tracing (debug assertions only) aborts when a CubeCL device runner shuts down at

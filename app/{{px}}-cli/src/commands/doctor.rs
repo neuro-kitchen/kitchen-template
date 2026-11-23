@@ -1,4 +1,4 @@
-{%- if gpu %}
+{%- if gpu -%}
 use {{px}}::core::compute::{ComputeTarget, env_name};
 
 /// Version, and each runtime: compiled in, usable here, and its device.
@@ -21,7 +21,7 @@ pub fn run() -> anyhow::Result<()> {
     }
     Ok(())
 }
-{%- else %}
+{%- else -%}
 use {{px}}::io::Formats;
 use {{px}}::pipeline::run::Registry;
 

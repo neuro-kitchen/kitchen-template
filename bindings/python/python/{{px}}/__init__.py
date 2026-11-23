@@ -1,6 +1,6 @@
 """{{px}}: {{description}}.
-
 {%- if gpu %}
+
 Modules mirror the Rust crates: ``{{px}}.runtime`` chooses the compute runtime, ``{{px}}.ops`` runs
 operations on the device, ``{{px}}.pipeline`` checks pipelines described as data (JSON / TOML),
 ``{{px}}.{{domain}}`` is the domain.

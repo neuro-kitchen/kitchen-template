@@ -1,4 +1,4 @@
-{%- if gpu %}
+{%- if gpu -%}
 //! `scale` against its host reference on every compiled-in runtime.
 
 use cubecl::prelude::*;
@@ -33,7 +33,7 @@ fn matches_the_host_reference_on_every_runtime() {
         target.run(Check).unwrap();
     }
 }
-{%- else %}
+{%- else -%}
 //! `scale` against its reference, in both precisions.
 
 use {{px}}_ops::scale::{Scale, scale};

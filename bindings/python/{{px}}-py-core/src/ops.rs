@@ -1,4 +1,4 @@
-{%- if gpu %}
+{%- if gpu -%}
 //! `{{px}}.ops`: operations on NumPy arrays, run on the device. Every parameter's default is in
 //! the signature (the stub shows it), as in the Rust `Default`s.
 
@@ -41,7 +41,7 @@ pub fn register(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add_function(wrap_pyfunction!(scale, m)?)?;
     Ok(())
 }
-{%- else %}
+{%- else -%}
 //! `{{px}}.ops`: operations on NumPy arrays. Every parameter's default is in the signature (the stub
 //! shows it), as in the Rust `Default`s.
 
