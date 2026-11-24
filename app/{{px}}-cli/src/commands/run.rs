@@ -51,6 +51,7 @@ pub fn run(args: RunArgs, runtime: Option<&str>) -> anyhow::Result<()> {
     Ok(())
 }
 {%- else %}
+
 /// Reads the whole input, runs the spec, writes one node's output.
 pub fn run(args: RunArgs) -> anyhow::Result<()> {
     let spec = read(&args.spec)?;

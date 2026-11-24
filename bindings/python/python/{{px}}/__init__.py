@@ -5,6 +5,7 @@ Modules mirror the Rust crates: ``{{px}}.runtime`` chooses the compute runtime, 
 operations on the device, ``{{px}}.pipeline`` checks pipelines described as data (JSON / TOML),
 ``{{px}}.{{domain}}`` is the domain.
 {%- else %}
+
 Modules mirror the Rust crates: ``{{px}}.ops`` runs operations, ``{{px}}.pipeline`` checks pipelines
 described as data (JSON / TOML), ``{{px}}.{{domain}}`` is the domain.
 {%- endif %}

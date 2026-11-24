@@ -33,7 +33,7 @@ print({{px}}.ops.scale([1.0, 2.0], factor=2.0))
 
 | Folder | What |
 |---|---|
-| `crates/` | the library: `{{px}}-core` (types, errors, compute), `{{px}}-ops` (kernels), `{{px}}-io` (formats), `{{px}}` (all of them) |
+| `crates/` | the library: `{{px}}-core` (types, errors{% if gpu %}, compute{% endif %}), `{{px}}-ops` ({% if gpu %}kernels{% else %}operations{% endif %}), `{{px}}-io` (formats), `{{px}}` (all of them) |
 | `engine/` | the pipeline engine, the session document, the engine in a browser worker |
 | `{{domain}}/` | the domain |
 | `third_party/` | upstream code under its own licence, one crate per upstream |
