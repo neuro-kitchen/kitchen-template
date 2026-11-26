@@ -77,17 +77,18 @@ readme = "README.md"
 {%- endif %}. Working on kitchen at the same time:
 # put a [patch.crates-io] in a `.cargo/config.toml` in the folder that holds both checkouts (cargo
 # reads it from the parent folders too), e.g. `kitchen-ui = { path = "kitchen/crates/kitchen-ui" }`.
+# From kitchen's main branch until kitchen 0.0.9 is on crates.io (then: `kitchen-ui = "0.0.9"`, …)
 {%- if gpu %}
-kitchen-compute = { version = "0.0.8", default-features = false }
+kitchen-compute = { git = "https://github.com/neuro-kitchen/kitchen", branch = "main", default-features = false }
 {%- endif %}
-kitchen-ui = "0.0.8"
-kitchen-shell = "0.0.8"
-# In kitchen, not yet on crates.io: kitchen-net (a server's certificate authority, pairing with a
-# short code, TLS for QUIC: branch feat/network) and kitchen-hub (verified downloads and the model
-# cache). Turn them on with the first server or download; until then {{px}}-stream and {{px}}-hub
-# carry only the project's own part.
-# kitchen-net = "0.0.8"
-# kitchen-hub = "0.0.8"
+kitchen-ui = { git = "https://github.com/neuro-kitchen/kitchen", branch = "main" }
+kitchen-shell = { git = "https://github.com/neuro-kitchen/kitchen", branch = "main" }
+# Also in kitchen: kitchen-net (a server's certificate authority, pairing with a short code, TLS for
+# QUIC), kitchen-hub (verified downloads and the model cache), kitchen-pipeline (steps, graphs,
+# scripts checked and confirmed). Turn them on with the first server, download or pipeline step.
+# kitchen-net = { git = "https://github.com/neuro-kitchen/kitchen", branch = "main" }
+# kitchen-hub = { git = "https://github.com/neuro-kitchen/kitchen", branch = "main" }
+# kitchen-pipeline = { git = "https://github.com/neuro-kitchen/kitchen", branch = "main" }
 # kitchen-table = "0.0.1"
 {%- if gpu %}
 
@@ -125,7 +126,7 @@ anstyle = "1.0.14"
 
 # ---- UI (GPUI through gpui-kit). Pinned exactly: gpui-kit pins a weekly GPUI snapshot; update it
 # together with kitchen-ui (the two must share one gpui-kit) ----
-gpui-kit = { version = "=0.10.0", features = ["syntect"] }
+gpui-kit = { version = "=0.11.0", features = ["syntect"] }
 wgpu = "30.0.1"
 sysinfo = { version = "0.40.3", default-features = false, features = ["system"] }
 rfd = "0.18.0"

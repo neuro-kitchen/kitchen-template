@@ -36,7 +36,8 @@ allow = [
     "MPL-2.0",
     "CDLA-Permissive-2.0",
     "0BSD",
-    "Unicode-DFS-2016",
+    # libfuzzer-sys (LLVM's libFuzzer), via rav1e ← ravif ← image ← gpui-kit 0.11
+    "NCSA",
 ]
 # One line per crate under its upstream's licence (and the program that runs it), e.g.
 # { crate = "{{px}}-upstream-example", allow = ["GPL-3.0-only"] },
@@ -60,5 +61,6 @@ deny = [
 [sources]
 unknown-registry = "deny"
 unknown-git = "deny"
-allow-git = []
+# kitchen from its main branch until kitchen 0.0.9 is on crates.io (Cargo.toml); empty again then
+allow-git = ["https://github.com/neuro-kitchen/kitchen"]
 allow-registry = ["https://github.com/rust-lang/crates.io-index"]
