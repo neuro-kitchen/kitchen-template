@@ -56,7 +56,7 @@ jobs:
           cargo generate --path template --name demo --silent \
             -d px=demo -d PX=DEMO -d domain=lab -d gpu=${{ matrix.gpu }} \
             -d description="A generated project" -d copyright_holder=ci -d github_author=ci -d year=2026
-          # Nothing left unsubstituted, outside the workflows (which use ${{ }} themselves)
+          # Nothing left unsubstituted, outside the workflows (GitHub expressions use the same braces)
           if grep -rnE '\{\{ *[A-Za-z_]+ *\}\}|\{%' demo --exclude-dir=.github --exclude-dir=.git; then
             echo "placeholders left in the generated project"; exit 1
           fi
