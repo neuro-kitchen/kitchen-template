@@ -64,12 +64,12 @@ same profile and features. Any other combination recompiles
 
 ## Working on kitchen at the same time
 
-The shared crates ({% if gpu %}`kitchen-compute`, {% endif %}`kitchen-ui`, `kitchen-shell`) come from crates.io. To use
+The shared crates ({% if gpu %}`kitchen-compute`, {% endif %}`kitchen-ui`, `kitchen-shell`) come from a kitchen release tag. To use
 a local kitchen checkout, put a `.cargo/config.toml` in the folder that holds both checkouts.
 Cargo reads it from parent folders, so this repository's own committed config stays untouched:
 
 ```toml
-[patch.crates-io]
+[patch."https://github.com/neuro-kitchen/kitchen"]
 {%- if gpu %}
 kitchen-compute = { path = "kitchen/crates/kitchen-compute" }
 {%- endif %}

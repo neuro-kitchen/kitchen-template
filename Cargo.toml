@@ -70,25 +70,25 @@ readme = "README.md"
 {{px}}-py-core = { path = "bindings/python/{{px}}-py-core", default-features = false }
 {{px}}-py-{{domain}} = { path = "bindings/python/{{px}}-py-{{domain}}", default-features = false }
 
-# ---- neuro-kitchen shared crates (github.com/neuro-kitchen/kitchen), from crates.io ----
+# ---- neuro-kitchen shared crates (github.com/neuro-kitchen/kitchen), from one release tag ----
 # All from one kitchen release: kitchen-ui and kitchen-shell share one `Theme` global
 {%- if gpu %}, and
 # kitchen-compute pins the CubeCL every crate here uses
 {%- endif %}. Working on kitchen at the same time:
-# put a [patch.crates-io] in a `.cargo/config.toml` in the folder that holds both checkouts (cargo
+# put a [patch."https://github.com/neuro-kitchen/kitchen"] in a `.cargo/config.toml` in the folder that holds both checkouts (cargo
 # reads it from the parent folders too), e.g. `kitchen-ui = { path = "kitchen/crates/kitchen-ui" }`.
-# From kitchen's main branch until kitchen 0.0.9 is on crates.io (then: `kitchen-ui = "0.0.9"`, …)
+# From the tag: most kitchen crates are not on crates.io. Upgrade by changing every tag at once.
 {%- if gpu %}
-kitchen-compute = { git = "https://github.com/neuro-kitchen/kitchen", branch = "main", default-features = false }
+kitchen-compute = { git = "https://github.com/neuro-kitchen/kitchen", tag = "v0.0.9", version = "0.0.9", default-features = false }
 {%- endif %}
-kitchen-ui = { git = "https://github.com/neuro-kitchen/kitchen", branch = "main" }
-kitchen-shell = { git = "https://github.com/neuro-kitchen/kitchen", branch = "main" }
+kitchen-ui = { git = "https://github.com/neuro-kitchen/kitchen", tag = "v0.0.9", version = "0.0.9" }
+kitchen-shell = { git = "https://github.com/neuro-kitchen/kitchen", tag = "v0.0.9", version = "0.0.9" }
 # Also in kitchen: kitchen-net (a server's certificate authority, pairing with a short code, TLS for
 # QUIC), kitchen-hub (verified downloads and the model cache), kitchen-pipeline (steps, graphs,
 # scripts checked and confirmed). Turn them on with the first server, download or pipeline step.
-# kitchen-net = { git = "https://github.com/neuro-kitchen/kitchen", branch = "main" }
-# kitchen-hub = { git = "https://github.com/neuro-kitchen/kitchen", branch = "main" }
-# kitchen-pipeline = { git = "https://github.com/neuro-kitchen/kitchen", branch = "main" }
+# kitchen-net = { git = "https://github.com/neuro-kitchen/kitchen", tag = "v0.0.9", version = "0.0.9" }
+# kitchen-hub = { git = "https://github.com/neuro-kitchen/kitchen", tag = "v0.0.9", version = "0.0.9" }
+# kitchen-pipeline = { git = "https://github.com/neuro-kitchen/kitchen", tag = "v0.0.9", version = "0.0.9" }
 # kitchen-table = "0.0.1"
 {%- if gpu %}
 

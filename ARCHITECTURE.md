@@ -8,7 +8,7 @@ it as data, and `cargo xtask check-layers` checks it on every pull request.
 
 | Tier | Where | What |
 |---|---|---|
-| Shared infrastructure | [`neuro-kitchen/kitchen`](https://github.com/neuro-kitchen/kitchen), published crates | `kitchen-ui` + `kitchen-shell` (the app's widgets and frame), `kitchen-hub` (verified downloads), `kitchen-compute` (runtime choice, device lifetime, launch geometry, autotune: branch `feat/compute`), `kitchen-net` (a server's certificate authority, pairing, TLS for QUIC: branch `feat/network`); planned: `kitchen-table` (Polars) |
+| Shared infrastructure | [`neuro-kitchen/kitchen`](https://github.com/neuro-kitchen/kitchen), one release tag | `kitchen-ui` + `kitchen-shell` (the app's widgets and frame), `kitchen-hub` (verified downloads), `kitchen-compute` (runtime choice, device lifetime, launch geometry, autotune), `kitchen-net` (a server's certificate authority, pairing, TLS for QUIC), `kitchen-pipeline` (steps, graphs, scripts checked and confirmed); planned: `kitchen-table` (Polars) |
 | The project | this repository | `domain/`: the data type, its kernels and formats, the domain; `engine/`: the pipeline and session document (moving to kitchen's shared runtime); `app/`: the screens as view-models and views |
 
 A fix to infrastructure is made once, in kitchen, and every project picks it up with a version

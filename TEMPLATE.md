@@ -68,37 +68,21 @@ there.
 
 ## Depends on kitchen
 
-Infrastructure comes from `neuro-kitchen/kitchen` as published crates: `kitchen-compute`,
-`kitchen-ui` and `kitchen-shell`.
-
-**`kitchen-compute` isn't published yet.** It's on kitchen's `feat/compute` branch, written but
-not built (its README has the steps for adopting it in dsp-kitchen and lucem). Until it's on
-crates.io, a generated project builds against a kitchen checkout through a `[patch.crates-io]` in
-a parent `.cargo/config.toml` (CONTRIBUTING.md).
-
-Also in kitchen:
-- `kitchen-net` (a server's certificate authority, pairing with a short code, TLS for QUIC) is on
-  branch `feat/network`, written but not built.
-- `kitchen-hub` (verified downloads) is on `main`, not yet on crates.io.
+Infrastructure comes from [`neuro-kitchen/kitchen`](https://github.com/neuro-kitchen/kitchen) at a
+release tag (`v0.0.9`): `kitchen-compute` (with a GPU), `kitchen-ui` and `kitchen-shell`
+are on, and `kitchen-net`, `kitchen-hub` and `kitchen-pipeline` are written in `Cargo.toml`,
+commented until the project needs them. Every kitchen crate comes from the same tag. To work on
+kitchen at the same time, see CONTRIBUTING.md.
 
 Still planned: `kitchen-table`. `<px> serve` isn't in the template yet; it comes with the first
 server built on kitchen-net.
 
 ## Status
 
-**Written, never compiled.** The session that wrote it had no build or test step. What was
-checked:
-- both variants (`gpu` yes and no) are rendered and checked;
-- with a GPU, the rendering equals the 0.1.0 template's, byte for byte, apart from the intended
-  changes;
-- every manifest of a rendered project parses (`cargo metadata`);
-- every Rust file parses and is formatted (`rustfmt`);
-- every placeholder is a known one;
-- the layer rules hold on the rendered workspace.
-
-Expect small API fixes on the first build, most likely in the GPUI app code (`gpui-kit` moves
-weekly) and the `rmcp` macros. The patterns are copied from dsp-kitchen 0.0.13 and lucem 0.0.6,
-which compile.
+**Built and tested.** CI (`.github/workflows/template.yml`) generates a project with and without a
+GPU on every pull request and checks that no placeholder is left, the layers, cargo-deny, and
+tests (without a GPU) or every target's build (with one). The GPU kernels' own tests need a GPU
+and run where there is one.
 
 ## Changing the template
 
