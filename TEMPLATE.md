@@ -29,7 +29,7 @@ Then, in the new project:
 UPDATE_SCHEMAS=1 cargo xtask test -- committed_schema_is_current   # writes docs/public/schemas/*.json
 cargo xtask check-layers
 cargo xtask build && cargo xtask test
-git add -A && git commit -m "chore: project from kitchen-template 0.2.0"
+git add -A && git commit -m "chore: project from kitchen-template 0.0.3"
 ```
 
 ## With or without a GPU
@@ -92,6 +92,8 @@ and run where there is one.
   braces, or a shell `${{…}}`, breaks generation.
 - Bump `version` in `kitchen.toml` [template] when projects should notice a change, and note it in
   a CHANGELOG entry.
+- Versions follow kitchen's: `0.0.x`, and the release is tagged `v0.0.x`. History: 0.0.1, the
+  first template; 0.0.2, the `gpu` question; 0.0.3, `domain/` and the app as view-models and views.
 - `{% if gpu %}` blocks: render and check both variants before committing. Tags that strip
   whitespace (`{%-`) also swallow a blank line before them: put the blank line after the tag
   instead, and use `{%- if gpu -%}` when a whole file starts with the condition.
