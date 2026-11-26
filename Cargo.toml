@@ -3,18 +3,17 @@ resolver = "2"
 # Folders are the layers of kitchen.toml (ARCHITECTURE.md): `cargo xtask check-layers` holds every
 # crate to its layer.
 members = [
-    # Library
-    "crates/{{px}}",
-    "crates/{{px}}-core",
-    "crates/{{px}}-io",
-    "crates/{{px}}-ops",
+    # The domain: the project's own part (the model of MVVM)
+    "domain/{{px}}-model",
+    "domain/{{px}}-ops",
+    "domain/{{px}}-formats",
+    "domain/{{px}}-{{domain}}",
+    "domain/{{px}}",
     # Pipeline engine and the session document (what the app, the command line and an agent edit)
     "engine/{{px}}-pipeline",
     "engine/{{px}}-session",
     # The engine in a browser worker (WebAssembly; empty on other targets)
     "engine/{{px}}-engine-web",
-    # The domain
-    "{{domain}}/{{px}}-{{domain}}",
     # Upstream code under its own licence: one crate per upstream project (third_party/README.md)
     # "third_party/<upstream>",
     # The project's catalog of published artifacts (downloads: kitchen-hub)
@@ -25,7 +24,9 @@ members = [
     # Front ends
     "app/{{px}}-cli",
     "app/{{px}}-mcp",
-    "app/{{px}}-app-core",
+    # The app, MVVM: view-models (state, commands; no drawing), views (drawing only), the builds
+    "app/{{px}}-viewmodels",
+    "app/{{px}}-views",
     "app/{{px}}-app",
     "app/{{px}}-app-web",
     # Plugins: app/ domain plugins of the app; cli/ separate programs the command line runs
@@ -52,18 +53,19 @@ readme = "README.md"
 
 [workspace.dependencies]
 # ---- Workspace crates (path + version: publishable) ----
-{{px}} = { path = "crates/{{px}}", version = "0.0.1" }
-{{px}}-core = { path = "crates/{{px}}-core", version = "0.0.1", default-features = false }
-{{px}}-io = { path = "crates/{{px}}-io", version = "0.0.1", default-features = false }
-{{px}}-ops = { path = "crates/{{px}}-ops", version = "0.0.1", default-features = false }
+{{px}} = { path = "domain/{{px}}", version = "0.0.1" }
+{{px}}-model = { path = "domain/{{px}}-model", version = "0.0.1", default-features = false }
+{{px}}-formats = { path = "domain/{{px}}-formats", version = "0.0.1", default-features = false }
+{{px}}-ops = { path = "domain/{{px}}-ops", version = "0.0.1", default-features = false }
 {{px}}-pipeline = { path = "engine/{{px}}-pipeline", version = "0.0.1", default-features = false }
 {{px}}-session = { path = "engine/{{px}}-session", version = "0.0.1", default-features = false }
-{{px}}-{{domain}} = { path = "{{domain}}/{{px}}-{{domain}}", version = "0.0.1", default-features = false }
+{{px}}-{{domain}} = { path = "domain/{{px}}-{{domain}}", version = "0.0.1", default-features = false }
 {{px}}-hub = { path = "hub/{{px}}-hub", version = "0.0.1" }
 {{px}}-stream = { path = "serve/{{px}}-stream", version = "0.0.1", default-features = false }
 {{px}}-view = { path = "serve/{{px}}-view", version = "0.0.1", default-features = false }
 {{px}}-mcp = { path = "app/{{px}}-mcp", version = "0.0.1" }
-{{px}}-app-core = { path = "app/{{px}}-app-core", version = "0.0.1", default-features = false }
+{{px}}-viewmodels = { path = "app/{{px}}-viewmodels", version = "0.0.1", default-features = false }
+{{px}}-views = { path = "app/{{px}}-views", version = "0.0.1", default-features = false }
 {{px}}-app-{{domain}} = { path = "plugins/app/{{px}}-app-{{domain}}", version = "0.0.1", default-features = false }
 {{px}}-py-core = { path = "bindings/python/{{px}}-py-core", default-features = false }
 {{px}}-py-{{domain}} = { path = "bindings/python/{{px}}-py-{{domain}}", default-features = false }

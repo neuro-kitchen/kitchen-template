@@ -15,7 +15,7 @@ default = []
 # (kitchen, branch feat/network); this crate holds only what is {{px}}'s own: the messages
 # and the engine that answers them, so it works the same behind a server and in a browser worker.
 [dependencies]
-{{px}}-io.workspace = true
+{{px}}-formats.workspace = true
 {{px}}-session.workspace = true
 {{px}}-view.workspace = true
 serde.workspace = true

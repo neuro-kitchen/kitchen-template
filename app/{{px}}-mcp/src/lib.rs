@@ -130,7 +130,7 @@ impl Tools {
 
     #[tool(description = "The file formats sources can be read from.", annotations(read_only_hint = true))]
     async fn list_formats(&self) -> CallToolResult {
-        ok({{px}}_io::Formats::builtin().names().join(", "))
+        ok({{px}}_formats::Formats::builtin().names().join(", "))
     }
 
     #[tool(description = "Writes the session to a .json file (the app and `{{px}} session` read it).")]

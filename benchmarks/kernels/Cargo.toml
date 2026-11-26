@@ -7,7 +7,7 @@ license.workspace = true
 publish = false
 
 [dependencies]
-{{px}}-core = { workspace = true, features = ["compute"] }
+{{px}}-model = { workspace = true, features = ["compute"] }
 {{px}}-ops.workspace = true
 cubecl.workspace = true
 serde_json.workspace = true

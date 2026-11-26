@@ -15,9 +15,9 @@ crate-type = ["cdylib", "rlib"]
 [target.'cfg(target_family = "wasm")'.dependencies]
 {%- if gpu %}
 # WebGPU only: a browser has no CUDA, and no threads for the CPU runtime in this worker
-{{px}}-core = { workspace = true, features = ["wgpu"] }
+{{px}}-model = { workspace = true, features = ["wgpu"] }
 {%- else %}
-{{px}}-core.workspace = true
+{{px}}-model.workspace = true
 {%- endif %}
 {{px}}-pipeline = { workspace = true, default-features = false }
 serde_json.workspace = true

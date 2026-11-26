@@ -15,11 +15,13 @@ crate-type = ["cdylib", "rlib"]
 # Everything is for the browser; on other targets the crate is empty (so the workspace builds)
 [target.'cfg(target_family = "wasm")'.dependencies]
 # No compute runtime: the page draws, the engine worker (or a server) computes
-{{px}}-app-core = { workspace = true, default-features = false }
+{{px}}-viewmodels = { workspace = true, default-features = false }
+{{px}}-views = { workspace = true, default-features = false }
 {{px}}-app-{{domain}}.workspace = true
-{{px}}-core.workspace = true
+{{px}}-model.workspace = true
 {{px}}-session.workspace = true
 gpui-kit.workspace = true
+kitchen-ui.workspace = true
 wasm-bindgen.workspace = true
 web-sys = { workspace = true, features = ["Window"] }
 js-sys.workspace = true

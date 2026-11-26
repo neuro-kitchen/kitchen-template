@@ -1,6 +1,6 @@
 [package]
 name = "{{px}}-app-{{domain}}"
-description = "{{domain}} in the {{px}} app: its formats, operations and panels, as an AppPlugin"
+description = "{{domain}} in the {{px}} app: its formats and operations (AppPlugin) and its panel (PanelPlugin)"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
@@ -9,9 +9,10 @@ license.workspace = true
 repository.workspace = true
 
 [dependencies]
-{{px}}-app-core.workspace = true
+{{px}}-viewmodels.workspace = true
+{{px}}-views.workspace = true
 {{px}}-{{domain}} = { workspace = true, features = ["run"] }
-{{px}}-io.workspace = true
+{{px}}-formats.workspace = true
 {{px}}-pipeline = { workspace = true, features = ["run"] }
 {{px}}-session.workspace = true
 gpui-kit.workspace = true

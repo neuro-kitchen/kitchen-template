@@ -17,20 +17,20 @@ use wasm_bindgen::prelude::*;
 /// Start-up: the compute layer's prefix, then the browser's GPU (asynchronous in a browser).
 #[wasm_bindgen]
 pub async fn start() -> Result<(), JsValue> {
-    {{px}}_core::init();
-    {{px}}_core::compute::open_browser_gpu().await.map_err(|e| JsValue::from_str(&e))
+    {{px}}_model::init();
+    {{px}}_model::compute::open_browser_gpu().await.map_err(|e| JsValue::from_str(&e))
 }
 
 /// Why the browser took its GPU back, once it has (a reload opens a new one).
 #[wasm_bindgen]
 pub fn gpu_lost() -> Option<String> {
-    {{px}}_core::compute::browser_gpu_lost()
+    {{px}}_model::compute::browser_gpu_lost()
 }
 {%- else %}
 /// Start-up (asynchronous, as a worker's start-up may need to be later).
 #[wasm_bindgen]
 pub async fn start() -> Result<(), JsValue> {
-    {{px}}_core::init();
+    {{px}}_model::init();
     Ok(())
 }
 {%- endif %}

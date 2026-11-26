@@ -1,7 +1,7 @@
 use cubecl::prelude::*;
 use {{px}}_benchmarks::gb_per_s;
-use {{px}}_core::compute::bench::time_device;
-use {{px}}_core::compute::{ComputeTarget, ComputeTask};
+use {{px}}_model::compute::bench::time_device;
+use {{px}}_model::compute::{ComputeTarget, ComputeTask};
 use {{px}}_ops::scale::{Scale, execute_scale};
 
 struct Bench;
@@ -29,7 +29,7 @@ impl ComputeTask for Bench {
 #[test]
 #[ignore = "timing: run with --ignored on an idle machine"]
 fn bench_scale() {
-    {{px}}_core::init();
+    {{px}}_model::init();
     for target in ComputeTarget::for_tests() {
         target.run(Bench).unwrap();
     }

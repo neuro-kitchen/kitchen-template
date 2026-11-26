@@ -1,6 +1,6 @@
 [package]
 name = "{{px}}-app"
-description = "The {{px}} desktop app: the workbench ({{px}}-app-core) with the plugins it is built with"
+description = "The {{px}} desktop app: the workbench ({{px}}-views over {{px}}-viewmodels) with the plugins it is built with"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
@@ -11,10 +11,10 @@ repository.workspace = true
 [features]
 {%- if gpu %}
 default = ["wgpu", "cuda", "cpu", "{{domain}}"]
-wgpu = ["{{px}}-app-core/wgpu"]
-cpu = ["{{px}}-app-core/cpu"]
-cuda = ["{{px}}-app-core/cuda"]
-hip = ["{{px}}-app-core/hip"]
+wgpu = ["{{px}}-views/wgpu"]
+cpu = ["{{px}}-views/cpu"]
+cuda = ["{{px}}-views/cuda"]
+hip = ["{{px}}-views/hip"]
 {%- else %}
 default = ["{{domain}}"]
 {%- endif %}
@@ -22,8 +22,10 @@ default = ["{{domain}}"]
 {{domain}} = ["dep:{{px}}-app-{{domain}}"]
 
 [dependencies]
-{{px}}-core.workspace = true
-{{px}}-app-core.workspace = true
+{{px}}-model.workspace = true
+{{px}}-viewmodels.workspace = true
+{{px}}-views.workspace = true
+kitchen-ui.workspace = true
 {{px}}-app-{{domain}} = { workspace = true, optional = true }
 {{px}}-session.workspace = true
 anyhow.workspace = true

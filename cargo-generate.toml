@@ -3,7 +3,7 @@
 #   cargo generate --git https://github.com/neuro-kitchen/kitchen-template --name my-project
 #
 # Asks for the values below and writes them everywhere `{{ name }}` appears, in files and in file
-# and folder names (crates/{{px}}-core → crates/dspk-core). The files listed under `exclude` are
+# and folder names (domain/{{px}}-model → domain/dspk-model). The files listed under `exclude` are
 # copied as they are: GitHub workflows use `${{ … }}` themselves, and the xtask is generic (it reads
 # kitchen.toml at run time).
 
@@ -60,8 +60,8 @@ default = "2026"
 # Without a GPU: no CubeCL kernels, no kernel benchmarks; operations run on the host
 [conditional.'gpu == false']
 ignore = [
-    "crates/{{px}}-ops/src/element.rs",
-    "crates/{{px}}-ops/src/scale/kernels.rs",
+    "domain/{{px}}-ops/src/element.rs",
+    "domain/{{px}}-ops/src/scale/kernels.rs",
     "benchmarks/kernels",
     "bindings/python/{{px}}-py-core/src/runtime.rs",
 ]

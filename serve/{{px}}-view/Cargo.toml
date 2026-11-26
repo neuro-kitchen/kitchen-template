@@ -12,5 +12,5 @@ repository.workspace = true
 default = []
 
 [dependencies]
-{{px}}-core.workspace = true
+{{px}}-model.workspace = true
 serde.workspace = true

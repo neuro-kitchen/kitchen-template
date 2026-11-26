@@ -12,7 +12,7 @@
 pub mod protocol;
 
 use protocol::{Answer, PROTOCOL_VERSION, Request};
-use {{px}}_io::Formats;
+use {{px}}_formats::Formats;
 use {{px}}_session::Session;
 use {{px}}_view::Pyramid;
 

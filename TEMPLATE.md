@@ -39,7 +39,7 @@ ends, CI) is the same.
 
 | | `gpu = true` (dsp-kitchen, lucem) | `gpu = false` (garnish, kitchen-orchestrate) |
 |---|---|---|
-| `<px>-core` | re-exports `kitchen-compute`; `Shape::device_len` checks the 32-bit limit | types and errors only |
+| `<px>-model` | re-exports `kitchen-compute`; `Shape::device_len` checks the 32-bit limit | types and errors only |
 | `<px>-ops` | CubeCL kernels with their launchers, tested on every runtime | host functions over slices, tested against a reference |
 | `cargo xtask new-op` | launcher, kernel, per-runtime test | operation and test |
 | pipeline, CLI, Python | device buffers; `--runtime`, `{{PX}}_RUNTIME`, `.runtime` | host values; no runtime choice |
@@ -50,16 +50,17 @@ there.
 
 ## What you get
 
-- **Layers** (ARCHITECTURE.md): core → library → engine → domain → facade → serve →
-  frontend-core → plugins → frontends. They're stated in `kitchen.toml` and checked by
+- **Layers** (ARCHITECTURE.md): model → library → engine → domain → facade → serve →
+  viewmodels → views → plugins → frontends. `domain/` holds the project's own part; `app/` is MVVM
+  (view-models with no drawing, views drawing them). They're stated in `kitchen.toml` and checked by
   `cargo xtask check-layers` in CI.
 - **One build:** a single profile and feature set, used through `cargo xtask build | test`.
 - **Contracts:** the pipeline spec and the session document carry a `SCHEMA_VERSION`, migrations
   with fixture tests, and committed JSON Schemas that a test keeps current.
 - **A worked operation** (`scale`) in the layout `cargo xtask new-op <name>` writes: launcher,
   kernel beside it, and a runtime test against a host reference.
-- **Front ends over one session document:** CLI, MCP tools for agents, the desktop app (a domain-free
-  core and the domain as an `AppPlugin`), the app in a browser, and Python bindings (one
+- **Front ends over one session document:** CLI, MCP tools for agents, the desktop app (view-models and views
+  without a domain, the domain as a plugin), the app in a browser, and Python bindings (one
   extension, stubs generated).
 - **CI and release:** checks, tests on the CPU runtime, wheels, and resumable trusted
   publishing to crates.io and PyPI. All copied as-is: they read `kitchen.toml`, not project

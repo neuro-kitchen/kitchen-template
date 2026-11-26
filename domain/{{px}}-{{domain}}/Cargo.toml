@@ -1,0 +1,21 @@
+[package]
+name = "{{px}}-{{domain}}"
+description = "{{px}} {{domain}}: the domain, on the generic library (its formats, operations and pipeline nodes)"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+authors.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[features]
+default = ["run"]
+# Its pipeline operations (on a device); off for crates that only read its formats
+run = ["{{px}}-pipeline/run"]
+
+[dependencies]
+{{px}}-model.workspace = true
+{{px}}-formats.workspace = true
+{{px}}-pipeline = { workspace = true, default-features = false }
+serde.workspace = true
+thiserror.workspace = true
