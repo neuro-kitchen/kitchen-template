@@ -1,0 +1,81 @@
+# The template repository's own check (not copied into generated projects: `ignore` in
+# cargo-generate.toml). The other workflows are a generated project's and skip themselves here.
+#
+# Generates a project with and without a GPU, then checks each the way its own CI would:
+# the layers (`cargo xtask check-layers`), the supply chain (cargo-deny), and a build with tests
+# (without a GPU) or a build of every target (with one; CubeCL's CPU runtime needs LLVM).
+name: template
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: template-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  CARGO_TERM_COLOR: always
+  CARGO_INCREMENTAL: 0
+  CARGO_PROFILE_DEV_DEBUG: 0
+  CARGO_PROFILE_TEST_DEBUG: 0
+
+jobs:
+  generate:
+    name: generated project (gpu=${{ matrix.gpu }})
+    if: github.event.repository.name == 'kitchen-template'
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        gpu: [false, true]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: template
+      - uses: dtolnay/rust-toolchain@b725eda525362e7cf34af9a7243cac1e3f01a7ec # stable
+        with:
+          toolchain: stable
+      - name: Link with mold (faster than the default linker)
+        uses: rui314/setup-mold@339e96b4ff1f3bd865856ba4cbbe8818a7acb038 # v1
+      - name: System libraries for GPUI
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q --no-install-recommends \
+            libfontconfig-dev libfreetype-dev libwayland-dev libxkbcommon-dev libxkbcommon-x11-dev libx11-xcb-dev
+      - name: cargo-generate and cargo-deny
+        run: |
+          cargo install --locked cargo-generate cargo-deny
+      - name: Generate
+        run: |
+          cargo generate --path template --name demo --silent \
+            -d px=demo -d PX=DEMO -d domain=lab -d gpu=${{ matrix.gpu }} \
+            -d description="A generated project" -d copyright_holder=ci -d github_author=ci -d year=2026
+          # Nothing left unsubstituted, outside the workflows (which use ${{ }} themselves)
+          if grep -rnE '\{\{ *[A-Za-z_]+ *\}\}|\{%' demo --exclude-dir=.github --exclude-dir=.git; then
+            echo "placeholders left in the generated project"; exit 1
+          fi
+      # After generating: the cache is keyed on the generated project's Cargo files
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          key: gpu-${{ matrix.gpu }}
+          workspaces: demo
+      - name: Layers
+        working-directory: demo
+        run: cargo xtask check-layers
+      - name: Supply chain
+        working-directory: demo
+        run: cargo deny check
+      - name: Build and test (no GPU)
+        if: ${{ !matrix.gpu }}
+        working-directory: demo
+        run: CARGO_BUILD_JOBS=4 cargo test --workspace
+      - name: Build every target (GPU)
+        if: ${{ matrix.gpu }}
+        working-directory: demo
+        run: CARGO_BUILD_JOBS=4 cargo check --workspace --all-targets

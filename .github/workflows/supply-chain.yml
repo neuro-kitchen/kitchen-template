@@ -26,6 +26,9 @@ concurrency:
 jobs:
   cargo-deny:
     name: cargo-deny (${{ matrix.checks }})
+    # Not in the template repository itself, whose files still hold {{ }} placeholders: there
+    # template.yml checks generated projects instead
+    if: github.event.repository.name != 'kitchen-template'
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false

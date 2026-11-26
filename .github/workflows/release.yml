@@ -17,6 +17,9 @@ env:
 jobs:
   check:
     name: Check version and package crates
+    # Not in the template repository itself, whose files still hold {{ }} placeholders: there
+    # template.yml checks generated projects instead
+    if: github.event.repository.name != 'kitchen-template'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1

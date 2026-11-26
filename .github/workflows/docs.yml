@@ -28,6 +28,9 @@ concurrency:
 jobs:
   app:
     name: Build the app for the browser
+    # Not in the template repository itself, whose files still hold {{ }} placeholders: there
+    # template.yml checks generated projects instead
+    if: github.event.repository.name != 'kitchen-template'
     runs-on: ubuntu-latest
     permissions:
       contents: read

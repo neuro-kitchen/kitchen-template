@@ -20,7 +20,7 @@ exclude = [
     "app/*-app-web/src/*.ttf",
 ]
 # Not copied into generated projects: the template's own description, build outputs
-ignore = ["TEMPLATE.md", "target", ".venv", "node_modules"]
+ignore = ["TEMPLATE.md", ".github/workflows/template.yml", "target", ".venv", "node_modules"]
 
 [placeholders.px]
 type = "string"

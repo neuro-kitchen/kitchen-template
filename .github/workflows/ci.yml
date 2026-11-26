@@ -31,7 +31,9 @@ env:
 jobs:
   changes:
     name: What changed
-    if: github.event_name != 'pull_request' || !github.event.pull_request.draft
+    # Not in the template repository itself, whose files still hold {{ }} placeholders: there
+    # template.yml checks generated projects instead
+    if: github.event.repository.name != 'kitchen-template' && (github.event_name != 'pull_request' || !github.event.pull_request.draft)
     runs-on: ubuntu-latest
     outputs:
       full: ${{ github.event_name == 'workflow_dispatch' || github.base_ref == 'main' }}
