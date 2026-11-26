@@ -4,7 +4,7 @@
 #   by one under `exceptions`, and kitchen.toml [rules.isolated] keeps them out of linked crates;
 # - bans: no wildcard versions, one gpui-kit and one wgpu (two would mean two `Theme` globals or
 #   two GPU stacks);
-# - sources: crates.io only.
+# - sources: crates.io, and kitchen's repository for its release tags.
 
 [graph]
 all-features = true
@@ -36,7 +36,10 @@ allow = [
     "MPL-2.0",
     "CDLA-Permissive-2.0",
     "0BSD",
+    # unicode_names2, via rustpython-parser ← pyo3-stub-gen (the Python stubs)
     "Unicode-DFS-2016",
+    # libfuzzer-sys (LLVM's libFuzzer), via rav1e ← ravif ← image ← gpui-kit 0.11
+    "NCSA",
 ]
 # One line per crate under its upstream's licence (and the program that runs it), e.g.
 # { crate = "{{px}}-upstream-example", allow = ["GPL-3.0-only"] },
@@ -60,5 +63,7 @@ deny = [
 [sources]
 unknown-registry = "deny"
 unknown-git = "deny"
-allow-git = []
+# kitchen's crates come from its release tags (Cargo.toml): most are not on crates.io. Each also
+# names its version, so cargo-deny does not count it as a wildcard
+allow-git = ["https://github.com/neuro-kitchen/kitchen"]
 allow-registry = ["https://github.com/rust-lang/crates.io-index"]

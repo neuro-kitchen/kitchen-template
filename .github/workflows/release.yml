@@ -17,6 +17,9 @@ env:
 jobs:
   check:
     name: Check version and package crates
+    # Not in the template repository itself, whose files still hold {{ }} placeholders: there
+    # template.yml checks generated projects instead
+    if: github.event.repository.name != 'kitchen-template'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -49,22 +52,32 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          # HIP (AMD): Linux only in cubecl-hip; no CUDA on macOS
-          - { os: ubuntu-latest, target: x86_64, features: "extension-module,wgpu,cuda,hip,cpu" }
-          - { os: windows-latest, target: x64, features: "extension-module,wgpu,cuda,cpu" }
-          - { os: macos-latest, target: aarch64, features: "extension-module,wgpu,cpu" }
+          # The runtimes, for a project that computes on the GPU (kitchen.toml `gpu`). HIP (AMD):
+          # Linux only in cubecl-hip; no CUDA on macOS
+          - { os: ubuntu-latest, target: x86_64, runtimes: "wgpu,cuda,hip,cpu" }
+          - { os: windows-latest, target: x64, runtimes: "wgpu,cuda,cpu" }
+          - { os: macos-latest, target: aarch64, runtimes: "wgpu,cpu" }
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.10"
+      - name: The extension's features (no runtimes without a GPU)
+        id: features
+        shell: bash
+        run: |
+          if grep -qE '^gpu *= *false' kitchen.toml; then
+            echo "list=extension-module" >> "$GITHUB_OUTPUT"
+          else
+            echo "list=extension-module,${{ matrix.runtimes }}" >> "$GITHUB_OUTPUT"
+          fi
       - uses: PyO3/maturin-action@e83996d129638aa358a18fbd1dfb82f0b0fb5d3b # v1.51.0
         with:
           working-directory: bindings/python
           target: ${{ matrix.target }}
           # 2_34: CubeCL's CPU runtime downloads a prebuilt LLVM that needs glibc >= 2.34
           manylinux: "2_34"
-          args: --release --strip --out dist --no-default-features --features ${{ matrix.features }}
+          args: --release --strip --out dist --no-default-features --features ${{ steps.features.outputs.list }}
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: wheel-${{ matrix.os }}

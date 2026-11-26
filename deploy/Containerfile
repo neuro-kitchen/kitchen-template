@@ -1,11 +1,18 @@
-# The {{px}} command line in a container, for batch runs on a GPU server:
+# The {{px}} command line in a container, for batch runs{% if gpu %} on a GPU server{% endif %}:
 #
+{%- if gpu %}
 #   podman build -f deploy/Containerfile -t {{px}} .                    # wgpu + CUDA + CPU
 #   podman run --rm --device nvidia.com/gpu=all -v ./data:/data {{px}} doctor
 #   podman run --rm --device nvidia.com/gpu=all -v ./data:/data {{px}} run spec.toml in.f32 -o out.f32
 #
 # Targets: `nvidia` (default: CUDA's run-time compiler, Vulkan through the NVIDIA driver) and
-# `mesa` (Vulkan on AMD / Intel). `{{px}} serve` (sessions over the network, the web page) joins
+# `mesa` (Vulkan on AMD / Intel).
+{%- else %}
+#   podman build -f deploy/Containerfile -t {{px}} .
+#   podman run --rm -v ./data:/data {{px}} doctor
+#   podman run --rm -v ./data:/data {{px}} run spec.toml in.f32 -o out.f32
+#
+{%- endif %} `{{px}} serve` (sessions over the network, the web page) joins
 # with the server built on kitchen-net (kitchen branch feat/network), as dsp-kitchen's and lucem's
 # images do.
 #
@@ -16,6 +23,7 @@ ARG RUST_DIGEST=sha256:e6f2cff35d0f309acf8433b4f05878ed77092602c5065cc81801177da
 ARG DEBIAN_DIGEST=sha256:734a72b3d6142a71993b4bc580ca01d8ca687f77a2c422d96a961d3376b179bc
 
 FROM docker.io/library/rust:${RUST_VERSION}-${DEBIAN}@${RUST_DIGEST} AS build
+{%- if gpu %}
 ARG FEATURES=wgpu,cuda,cpu
 WORKDIR /src
 COPY . .
@@ -25,6 +33,14 @@ RUN --mount=type=cache,target=/usr/local/cargo/registry \
     --mount=type=cache,target=/root/.local/share/tracel \
     cargo build --release --locked -p {{px}}-cli --no-default-features --features "${FEATURES}" \
     && install -D -m 0755 target/release/{{px}} /out/{{px}}
+{%- else %}
+WORKDIR /src
+COPY . .
+RUN --mount=type=cache,target=/usr/local/cargo/registry \
+    --mount=type=cache,target=/src/target \
+    cargo build --release --locked -p {{px}}-cli \
+    && install -D -m 0755 target/release/{{px}} /out/{{px}}
+{%- endif %}
 
 FROM docker.io/library/debian:${DEBIAN}-slim@${DEBIAN_DIGEST} AS base
 RUN apt-get update \
@@ -40,6 +56,8 @@ RUN install -d -o {{px}} -g {{px}} /home/{{px}}/.cache
 VOLUME /home/{{px}}/.cache
 ENTRYPOINT ["{{px}}"]
 CMD ["doctor"]
+
+{%- if gpu %}
 
 FROM base AS mesa
 USER root
@@ -67,3 +85,4 @@ RUN install -d /usr/share/vulkan/icd.d \
 ENV VK_DRIVER_FILES=/usr/share/vulkan/icd.d/nvidia_egl.json
 ENV NVIDIA_VISIBLE_DEVICES=all NVIDIA_DRIVER_CAPABILITIES=compute,utility,graphics
 USER {{px}}
+{%- endif %}

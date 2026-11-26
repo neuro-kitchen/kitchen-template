@@ -1,3 +1,4 @@
+{%- if gpu -%}
 # Benchmarks
 
 Never published. `kernels/` times the operations on each runtime, device-synchronised
@@ -11,3 +12,9 @@ cargo xtask test -- --ignored --nocapture bench_          # every runtime compil
 
 Run in a fresh process on an idle machine; the first call of each kernel compiles it, so timings
 start after a warm-up.
+{%- else -%}
+# Benchmarks
+
+Never published. Timings of the operations on representative data, run in a fresh process on an
+idle machine; results are committed under `*/results/*.json` so a change in speed shows in review.
+{%- endif %}

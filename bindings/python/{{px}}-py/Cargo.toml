@@ -15,14 +15,20 @@ name = "_native"
 crate-type = ["cdylib", "rlib"]
 
 [features]
+{%- if gpu %}
 default = ["wgpu", "cuda", "cpu", "{{domain}}"]
+{%- else %}
+default = ["{{domain}}"]
+{%- endif %}
 {{domain}} = ["dep:{{px}}-py-{{domain}}"]
 # Set by maturin when it builds the wheel; off for `cargo` builds of the workspace (linker)
 extension-module = ["pyo3/extension-module"]
+{%- if gpu %}
 wgpu = ["{{px}}-py-core/wgpu"]
 cpu = ["{{px}}-py-core/cpu"]
 cuda = ["{{px}}-py-core/cuda"]
 hip = ["{{px}}-py-core/hip"]
+{%- endif %}
 
 [dependencies]
 {{px}}-py-core.workspace = true

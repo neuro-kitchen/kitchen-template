@@ -1,5 +1,5 @@
 //! The {{px}} app in a browser tab: the entry point only. Everything the app does is
-//! `{{px}}-app-core`, the same as the desktop's.
+//! `{{px}}-views` over `{{px}}-viewmodels`, the same as the desktop's.
 //!
 //! Built by `build.sh` (nightly: gpui's web platform needs it) into `dist/`: `index.html` (a
 //! loader that checks the browser before anything large is downloaded), `mt/` (the app, threaded)
@@ -10,8 +10,8 @@ use std::sync::Arc;
 
 use gpui_kit::component::TitleBar;
 use gpui_kit::{App, AppContext as _, TitlebarOptions, WindowOptions};
-use {{px}}_app_core::plugin::{self, AppPlugin};
-use {{px}}_app_core::workbench::Workbench;
+use {{px}}_viewmodels::plugin::{self, AppPlugin};
+use {{px}}_views::{PanelPlugin, WorkbenchView, register_panels};
 use {{px}}_session::Document;
 use wasm_bindgen::prelude::*;
 
@@ -59,10 +59,11 @@ pub fn start() {
         // SAFETY: the linker's own function; called once, before anything reads a registry
         unsafe { __wasm_call_ctors() };
     }
-    {{px}}_core::init();
+    {{px}}_model::init();
     gpui_kit::platform::web_init();
     // The plugins of the desktop app, registered before anything opens a file
     plugin::register(vec![Arc::new({{px}}_app_{{domain}}::Plugin) as Arc<dyn AppPlugin>]);
+    register_panels(vec![Arc::new({{px}}_app_{{domain}}::Plugin) as Arc<dyn PanelPlugin>]);
     let threads = true;
     let platform = std::rc::Rc::new(gpui_kit::web::WebPlatform::new_with_backend(threads, backend()));
     let application = gpui_kit::Application::with_platform(platform);
@@ -71,13 +72,15 @@ pub fn start() {
             .add_fonts(vec![std::borrow::Cow::Borrowed(include_bytes!("AdwaitaSans-Regular.ttf").as_slice())])
             .expect("the font");
         gpui_kit::init(cx);
+        // The Design System's look (the same as the desktop's), then the page's font
+        kitchen_ui::theme::use_look(kitchen_ui::theme::Look::new(kitchen_ui::theme::Palette::COBALT), cx);
         gpui_kit::component::Theme::global_mut(cx).font_family = FONT.into();
         let options = WindowOptions {
             titlebar: Some(TitlebarOptions { title: Some("{{project-name}}".into()), ..TitleBar::title_bar_options() }),
             ..Default::default()
         };
         gpui_kit::open_window(options, cx, |window, cx| {
-            cx.new(|cx| Workbench::new(Document::new("untitled"), window, cx))
+            cx.new(|cx| WorkbenchView::new(Document::new("untitled"), window, cx))
         })
         .expect("the browser window");
         log::info!("{{px}}-app: window open");

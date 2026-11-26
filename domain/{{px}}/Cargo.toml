@@ -1,0 +1,28 @@
+[package]
+name = "{{px}}"
+description = "{{description}}: the library in one crate (core types, operations, formats, pipelines, sessions)"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+authors.workspace = true
+license.workspace = true
+repository.workspace = true
+readme.workspace = true
+
+[features]
+{%- if gpu %}
+default = ["wgpu", "cuda", "cpu"]
+wgpu = ["{{px}}-ops/wgpu"]
+cpu = ["{{px}}-ops/cpu"]
+cuda = ["{{px}}-ops/cuda"]
+hip = ["{{px}}-ops/hip"]
+{%- else %}
+default = []
+{%- endif %}
+
+[dependencies]
+{{px}}-model.workspace = true
+{{px}}-ops.workspace = true
+{{px}}-formats.workspace = true
+{{px}}-pipeline = { workspace = true, features = ["run"] }
+{{px}}-session.workspace = true

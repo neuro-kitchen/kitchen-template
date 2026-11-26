@@ -8,8 +8,8 @@ it as data, and `cargo xtask check-layers` checks it on every pull request.
 
 | Tier | Where | What |
 |---|---|---|
-| Shared infrastructure | [`neuro-kitchen/kitchen`](https://github.com/neuro-kitchen/kitchen), published crates | `kitchen-ui` + `kitchen-shell` (the app's widgets and frame), `kitchen-hub` (verified downloads), `kitchen-compute` (runtime choice, device lifetime, launch geometry, autotune: branch `feat/compute`), `kitchen-net` (a server's certificate authority, pairing, TLS for QUIC: branch `feat/network`); planned: `kitchen-table` (Polars) |
-| The project | this repository | the data type, its kernels and formats, the pipeline and session document, the domain, the screens |
+| Shared infrastructure | [`neuro-kitchen/kitchen`](https://github.com/neuro-kitchen/kitchen), one release tag | `kitchen-ui` + `kitchen-shell` (the app's widgets and frame), `kitchen-hub` (verified downloads), `kitchen-compute` (runtime choice, device lifetime, launch geometry, autotune), `kitchen-net` (a server's certificate authority, pairing, TLS for QUIC), `kitchen-pipeline` (steps, graphs, scripts checked and confirmed); planned: `kitchen-table` (Polars) |
+| The project | this repository | `domain/`: the data type, its kernels and formats, the domain; `engine/`: the pipeline and session document (moving to kitchen's shared runtime); `app/`: the screens as view-models and views |
 
 A fix to infrastructure is made once, in kitchen, and every project picks it up with a version
 bump. A project never copies infrastructure code in. If it needs something kitchen lacks, add it
@@ -23,23 +23,33 @@ Lowest first. A crate depends only on crates in its own layer or below.
 tools          xtask, {{px}}-benchmarks
 frontends      {{px}}-cli  {{px}}-app  {{px}}-app-web  {{px}}-py (+ {{px}}-py-core, {{px}}-py-{{domain}})
 plugins        {{px}}-app-{{domain}}
-frontend-core  {{px}}-app-core  {{px}}-mcp  {{px}}-engine-web
+views          {{px}}-views
+viewmodels     {{px}}-viewmodels  {{px}}-mcp  {{px}}-engine-web
 serve          {{px}}-stream
 facade         {{px}}
 domain         {{px}}-{{domain}}
 engine         {{px}}-pipeline  {{px}}-session  {{px}}-view
-library        {{px}}-ops  {{px}}-io  {{px}}-hub
-core           {{px}}-core   (→ kitchen-compute)
+library        {{px}}-ops  {{px}}-formats  {{px}}-hub
+model          {{px}}-model{% if gpu %}   (→ kitchen-compute){% endif %}
 ```
 
 ### What each layer owns
 
-- **core**: the project's base data type, its shape and units, and its error type. It re-exports
-  `kitchen-compute` as `{{px}}_core::compute` and provides `init()`. **No domain concepts here.**
+- **model**: the project's base data type, its shape and units, and its error type.
+{%- if gpu %} It re-exports
+  `kitchen-compute` as `{{px}}_model::compute` and provides `init()`.
+{%- else %} It provides
+  `init()`.
+{%- endif %} **No domain concepts here.**
   In dsp-kitchen, recordings, time and channel masks grew into `dspk-core`. They belong in the
-  domain crate, or in `{{px}}-io` if they're a format concern.
-- **library**: kernels (`{{px}}-ops`), formats (`{{px}}-io`) and the catalog of downloadable
+  domain crate, or in `{{px}}-formats` if they're a format concern.
+{%- if gpu %}
+- **library**: kernels (`{{px}}-ops`), formats (`{{px}}-formats`) and the catalog of downloadable
   artifacts (`{{px}}-hub`). Algorithm code takes a CubeCL `Client` and never inspects the device.
+{%- else %}
+- **library**: operations (`{{px}}-ops`), formats (`{{px}}-formats`) and the catalog of downloadable
+  artifacts (`{{px}}-hub`).
+{%- endif %}
 - **engine**: the pipeline (a graph of ops as data, run on any target), the **session document**
   (what the app, the CLI and an agent all read and edit), and views (pyramids or envelopes for
   display).
@@ -50,11 +60,16 @@ core           {{px}}-core   (→ kitchen-compute)
 - **serve**: network sessions. Who may connect (authority, pairing, TLS) is `kitchen-net`'s; the
   project's messages live
   here.
-- **frontend-core**: `{{px}}-app-core` is the app **without a domain**. It defines `AppPlugin`,
-  and the domain arrives as a plugin (`plugins/app/{{px}}-app-{{domain}}`). dsp-kitchen works this
-  way; lucem's app-core depended on its domain crate directly, which is what this rule prevents.
-  `{{px}}-mcp` holds the agents' tools over the session document.
-- **frontends**: programs and extension modules. Each one calls `{{px}}_core::init()` first,
+- **viewmodels**: the app is MVVM. `{{px}}-viewmodels` holds each screen's state and commands as
+  plain Rust, with no drawing, so it is tested without a window; it is the app **without a
+  domain**. It defines `AppPlugin` (formats, operations), and the domain arrives as a plugin
+  (`plugins/app/{{px}}-app-{{domain}}`). dsp-kitchen works this way; lucem's app-core depended on
+  its domain crate directly, which is what this rule prevents. `{{px}}-mcp` holds the agents' tools
+  over the session document.
+- **views**: `{{px}}-views` draws the view-models with kitchen-ui and kitchen-shell, and nothing
+  else: a view never reaches the session or the pipeline itself, only its view-model. Plugins draw
+  their panels through its `PanelPlugin`. The desktop and browser builds share it.
+- **frontends**: programs and extension modules. Each one calls `{{px}}_model::init()` first,
   registers its plugins, and holds no logic of its own beyond argument parsing and presentation.
 
 ### Folders are not layers
@@ -97,6 +112,7 @@ spec** and **the wire protocol**. Old files must keep opening. Each of them has:
 ## Conventions
 
 These are the lessons both projects learned:
+{%- if gpu %}
 
 - **One build.** Everything uses `--profile validate` with the default features (wgpu + CUDA +
   CPU). Build and test only through `cargo xtask build` / `cargo xtask test`. Narrow tests by name
@@ -109,12 +125,23 @@ These are the lessons both projects learned:
   a runtime test.
 - **One concept per module.** Kernels live in a `kernels.rs` (or `kernels/`) beside the code that
   launches them.
+{%- else %}
+- **One build.** Everything uses `--profile validate`. Build and test only through
+  `cargo xtask build` / `cargo xtask test`. Narrow tests by name (`cargo xtask test -- <module>::`),
+  never with `-p`: a package subset resolves features differently and rebuilds.
+- **Every operation is tested against a reference:** a direct computation, or SciPy's /
+  statsmodels' results kept as fixtures. `cargo xtask new-op <name>` lays out an operation and its
+  test.
+- **One concept per module.**
+{%- endif %}
 - **Every tunable value is a setting with a visible default:** a config field, or a Python keyword
   with its default in the signature. Never a constant buried in a function.
+{%- if gpu %}
 - **Kernels use 32-bit indices.** Sizes are checked where they're chosen
   (`kitchen_compute::device_elements`).
 - **Programs end with `kitchen_compute::exit_now`** once their results are written, which skips
   the GPU driver's teardown races. Libraries never call it.
+{%- endif %}
 - **Commit messages:** `type(scope): summary` (`feat`, `fix`, `perf`, `docs`, `test`, `ci`,
   `refactor`, `chore`). The body says what changed and how it was checked.
 

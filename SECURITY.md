@@ -17,5 +17,5 @@ advisory and the [CHANGELOG](CHANGELOG.md).
 ## Scope
 
 Of particular interest: the network sessions of `{{px}}-stream` (QUIC + TLS, pairing), downloads
-through `{{px}}-hub` (each verified by SHA-256), and the file parsers of `{{px}}-io` reading
+through `{{px}}-hub` (each verified by SHA-256), and the file parsers of `{{px}}-formats` reading
 untrusted files.

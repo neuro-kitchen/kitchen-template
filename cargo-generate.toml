@@ -3,19 +3,24 @@
 #   cargo generate --git https://github.com/neuro-kitchen/kitchen-template --name my-project
 #
 # Asks for the values below and writes them everywhere `{{ name }}` appears, in files and in file
-# and folder names (crates/{{px}}-core → crates/dspk-core). The files listed under `exclude` are
+# and folder names (domain/{{px}}-model → domain/dspk-model). The files listed under `exclude` are
 # copied as they are: GitHub workflows use `${{ … }}` themselves, and the xtask is generic (it reads
 # kitchen.toml at run time).
+#
+# Patterns name folders with `*`, never `{{px}}`: braces in a pattern are alternatives, so a pattern
+# with `{{px}}` in it matches nothing.
 
 [template]
 cargo_generate_version = ">=0.23.0"
 exclude = [
     ".github/workflows/*",
     "xtask/**",
-    "app/{{px}}-app-web/isolate-sw.js",
+    "app/*-app-web/isolate-sw.js",
+    # A font: binary, nothing to substitute
+    "app/*-app-web/src/*.ttf",
 ]
 # Not copied into generated projects: the template's own description, build outputs
-ignore = ["TEMPLATE.md", "target", ".venv", "node_modules"]
+ignore = ["TEMPLATE.md", ".github/workflows/template.yml", "target", ".venv", "node_modules"]
 
 [placeholders.px]
 type = "string"
@@ -31,6 +36,11 @@ regex = "^[A-Z][A-Z0-9]{1,11}$"
 type = "string"
 prompt = "The domain crate's name (lowercase, e.g. synapse, hist)"
 regex = "^[a-z][a-z0-9]{1,15}$"
+
+[placeholders.gpu]
+type = "bool"
+prompt = "Does it compute on the GPU (CubeCL kernels)? No for tools whose work is tables, statistics or orchestration"
+default = true
 
 [placeholders.description]
 type = "string"
@@ -51,3 +61,12 @@ default = "jesusdpa1"
 type = "string"
 prompt = "Copyright year"
 default = "2026"
+
+# Without a GPU: no CubeCL kernels, no kernel benchmarks; operations run on the host
+[conditional.'gpu == false']
+ignore = [
+    "domain/{{px}}-ops/src/element.rs",
+    "domain/{{px}}-ops/src/scale/kernels.rs",
+    "benchmarks/kernels",
+    "bindings/python/{{px}}-py-core/src/runtime.rs",
+]

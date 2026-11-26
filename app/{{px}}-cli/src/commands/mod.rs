@@ -4,6 +4,7 @@ pub mod doctor;
 pub mod run;
 pub mod session;
 pub mod spec;
+{%- if gpu %}
 
 use {{px}}::core::compute::ComputeTarget;
 
@@ -14,6 +15,7 @@ pub fn target(runtime: Option<&str>) -> anyhow::Result<ComputeTarget> {
         None => ComputeTarget::from_env()?,
     })
 }
+{%- endif %}
 
 /// `{{px}} mcp`: the agents' tools over stdio until the client goes away.
 pub fn mcp() -> anyhow::Result<()> {

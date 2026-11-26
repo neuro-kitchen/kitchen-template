@@ -1,0 +1,56 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "PipelineSpec",
+  "type": "object",
+  "properties": {
+    "schema_version": {
+      "type": "integer",
+      "format": "uint32",
+      "minimum": 0
+    },
+    "nodes": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/Node"
+      },
+      "default": []
+    }
+  },
+  "required": [
+    "schema_version"
+  ],
+  "$defs": {
+    "Node": {
+      "description": "One operation of the graph.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "description": "Unique in the pipeline; other nodes read this node's output by it.",
+          "type": "string"
+        },
+        "op": {
+          "description": "The operation's name in the run registry (`run::Registry`).",
+          "type": "string"
+        },
+        "inputs": {
+          "description": "Node ids or [`INPUT`].",
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "params": {
+          "description": "The operation's parameters; missing ones take the operation's visible defaults.",
+          "type": "object",
+          "additionalProperties": true,
+          "default": {}
+        }
+      },
+      "required": [
+        "id",
+        "op",
+        "inputs"
+      ]
+    }
+  }
+}

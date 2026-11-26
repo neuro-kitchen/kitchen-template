@@ -1,31 +1,43 @@
 # {{project-name}}
+{%- if gpu %}
 
 {{description}}: written once in [CubeCL](https://github.com/tracel-ai/cubecl) and run on any GPU
 (wgpu: Vulkan, Metal, DirectX 12; CUDA; ROCm / HIP) or the CPU, with the device chosen at run time.
+{%- else %}
+
+{{description}}.
+{%- endif %}
 One engine behind a Rust library, a Python package, a command line, a desktop app, a browser viewer
 and tools for agents (MCP).
 
 ```bash
 pip install {{px}}            # Python
 cargo add {{px}}              # Rust
+{%- if gpu %}
 {{px}} doctor                 # which runtimes and devices this machine has
+{%- else %}
+{{px}} doctor                 # what this build can do: formats, operations
+{%- endif %}
 ```
 
 ```python
 import {{px}}
+{%- if gpu %}
 print({{px}}.runtime.available())
+{%- else %}
+print({{px}}.ops.scale([1.0, 2.0], factor=2.0))
+{%- endif %}
 ```
 
 ## Layout
 
 | Folder | What |
 |---|---|
-| `crates/` | the library: `{{px}}-core` (types, errors, compute), `{{px}}-ops` (kernels), `{{px}}-io` (formats), `{{px}}` (all of them) |
-| `engine/` | the pipeline engine, the session document, the engine in a browser worker |
-| `{{domain}}/` | the domain |
+| `domain/` | **the project's own part (the model)**: `{{px}}-model` (types, errors{% if gpu %}, compute{% endif %}), `{{px}}-ops` ({% if gpu %}kernels{% else %}operations{% endif %}), `{{px}}-formats` (readers and writers), `{{px}}-{{domain}}` (the domain), `{{px}}` (the library for users) |
+| `engine/` | the pipeline engine, the session document, the engine in a browser worker (moving to kitchen's shared runtime) |
 | `third_party/` | upstream code under its own licence, one crate per upstream |
 | `hub/`, `serve/` | downloads; network sessions and views |
-| `app/` | the command line, MCP tools, the desktop app, the app in a browser |
+| `app/` | the app, MVVM: `{{px}}-viewmodels` (each screen's state and commands, no drawing), `{{px}}-views` (drawing only), the desktop and browser builds; the command line and MCP tools |
 | `plugins/` | the domain inside the app; separate programs the CLI runs |
 | `bindings/python/` | the Python package |
 | `playground/`, `benchmarks/`, `docs/`, `deploy/` | examples, timings, the site, the server container |

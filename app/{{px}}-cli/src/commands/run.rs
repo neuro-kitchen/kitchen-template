@@ -1,7 +1,9 @@
 use std::path::PathBuf;
 
 use clap::Args;
+{%- if gpu %}
 use cubecl::prelude::*;
+{%- endif %}
 use {{px}}::io::Formats;
 use {{px}}::pipeline::run::{Registry, run as run_pipeline};
 
@@ -20,6 +22,7 @@ pub struct RunArgs {
     #[arg(short, long)]
     output: PathBuf,
 }
+{%- if gpu %}
 
 /// Reads the whole input, runs the spec on the device, writes one node's output.
 pub fn run(args: RunArgs, runtime: Option<&str>) -> anyhow::Result<()> {
@@ -47,3 +50,28 @@ pub fn run(args: RunArgs, runtime: Option<&str>) -> anyhow::Result<()> {
     println!("{node}: {} values → {}", result.len(), args.output.display());
     Ok(())
 }
+{%- else %}
+
+/// Reads the whole input, runs the spec, writes one node's output.
+pub fn run(args: RunArgs) -> anyhow::Result<()> {
+    let spec = read(&args.spec)?;
+    let mut formats = Formats::builtin();
+    {{px}}_{{domain}}::register_formats(&mut formats);
+    let mut source = formats.open(&args.input, None)?;
+    let shape = source.shape().clone();
+    let values = source.read(0, shape.len())?;
+
+    let mut registry = Registry::builtin();
+    {{px}}_{{domain}}::register_ops(&mut registry);
+    let mut outputs = run_pipeline(&registry, &spec, values)?;
+    let node = match args.node {
+        Some(node) => node,
+        None => spec.nodes.last().map(|n| n.id.clone()).ok_or_else(|| anyhow::anyhow!("the spec has no nodes"))?,
+    };
+    let result = outputs.remove(&node).ok_or_else(|| anyhow::anyhow!("no node '{node}' in the spec"))?;
+    std::fs::write(&args.output, result.iter().flat_map(|v| v.to_le_bytes()).collect::<Vec<u8>>())?;
+    std::fs::write(format!("{}.json", args.output.display()), serde_json::to_string(&shape)?)?;
+    println!("{node}: {} values → {}", result.len(), args.output.display());
+    Ok(())
+}
+{%- endif %}

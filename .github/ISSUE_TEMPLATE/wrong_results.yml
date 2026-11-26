@@ -1,12 +1,17 @@
 name: Wrong or different results
-description: It runs, but the output differs from its reference or from another runtime
+description: It runs, but the output differs from its reference{% if gpu %} or from another runtime{% endif %}
 labels: ["results"]
 body:
   - type: markdown
     attributes:
       value: |
+{%- if gpu %}
         {{px}} aims to match its references (float32 on the device, so differences around 1e-6 of
         the data's range are expected). Every runtime should give the same result up to rounding.
+{%- else %}
+        {{px}} aims to match its references (SciPy, statsmodels, or a direct computation), up to
+        rounding.
+{%- endif %}
   - type: textarea
     id: compare
     attributes:
@@ -25,8 +30,13 @@ body:
   - type: input
     id: version
     attributes:
+{%- if gpu %}
       label: "{{px}} version and runtime"
       placeholder: "0.0.1, CUDA (does another runtime give the same result?)"
+{%- else %}
+      label: "{{px}} version"
+      placeholder: "0.0.1"
+{%- endif %}
     validations:
       required: true
   - type: textarea

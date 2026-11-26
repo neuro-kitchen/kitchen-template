@@ -3,8 +3,12 @@ message: "If you use {{px}} in your work, please cite it as below."
 type: software
 title: "{{px}}: {{description}}"
 abstract: >-
+{%- if gpu %}
   {{description}}. Written once in CubeCL and run on any GPU (wgpu: Vulkan, Metal, DirectX 12;
   CUDA; ROCm / HIP) or the CPU, with the device chosen at run time.
+{%- else %}
+  {{description}}.
+{%- endif %}
 authors:
   - name: "{{copyright_holder}}"
 repository-code: "https://github.com/neuro-kitchen/{{project-name}}"
@@ -13,7 +17,9 @@ license:
   - Apache-2.0
 version: 0.0.1
 keywords:
+{%- if gpu %}
   - GPU
   - CubeCL
+{%- endif %}
   - Rust
   - Python

@@ -1,6 +1,11 @@
 #!/usr/bin/env bash
+{%- if gpu %}
 # Builds the image and checks it: the binary starts, reports its runtimes, and runs a pipeline on
 # the CPU runtime (no GPU needed). Usage: deploy/smoke-test.sh [podman|docker]
+{%- else %}
+# Builds the image and checks it: the binary starts, says what it can do, and runs a pipeline.
+# Usage: deploy/smoke-test.sh [podman|docker]
+{%- endif %}
 set -euo pipefail
 engine="${1:-podman}"
 root="$(cd "$(dirname "$0")/.." && pwd)"

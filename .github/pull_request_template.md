@@ -5,7 +5,11 @@
 ## Checks
 
 - [ ] `cargo xtask check-layers`: every crate in its layer (kitchen.toml)
+{%- if gpu %}
 - [ ] `cargo xtask test`: the one build, on the runtimes listed here: <!-- wgpu / CUDA / CPU; CI runs the CPU runtime only -->
+{%- else %}
+- [ ] `cargo xtask test`: the one build
+{%- endif %}
 - [ ] Python tests, if the bindings or the operations they call changed: `maturin develop --profile validate`, then `pytest bindings/python/tests`
 - [ ] Results checked against their reference where they can change
 - [ ] Session document or pipeline spec changed: `SCHEMA_VERSION` bumped and a migration added (`engine/{{px}}-session/src/migrate.rs`)
