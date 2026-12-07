@@ -88,6 +88,11 @@ impl Workbench {
     }
 
     /// What the runtime said to a run: its id, or why it did not start.
+    /// Says `status` on the status line (a source that did not open).
+    pub fn tell(&mut self, status: impl Into<String>) {
+        self.status = status.into();
+    }
+
     pub fn started(&mut self, result: &Result<String, String>) {
         self.status = match result {
             Ok(run) => format!("run {run} started"),

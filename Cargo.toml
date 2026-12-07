@@ -90,6 +90,10 @@ kitchen-downloads = { git = "https://github.com/neuro-kitchen/kitchen", branch =
 kitchen-ui = { git = "https://github.com/neuro-kitchen/kitchen", branch = "versions/v0.0.16" }
 kitchen-shell = { git = "https://github.com/neuro-kitchen/kitchen", branch = "versions/v0.0.16" }
 kitchen-pipeline = { git = "https://github.com/neuro-kitchen/kitchen", branch = "versions/v0.0.16" }
+kitchen-views = { git = "https://github.com/neuro-kitchen/kitchen", branch = "versions/v0.0.16" }
+kitchen-plot = { git = "https://github.com/neuro-kitchen/kitchen", branch = "versions/v0.0.16" }
+kitchen-time = { git = "https://github.com/neuro-kitchen/kitchen", branch = "versions/v0.0.16" }
+kitchen-scene = { git = "https://github.com/neuro-kitchen/kitchen", branch = "versions/v0.0.16" }
 # Also there, turned on with the first need: kitchen-scripts (script ops), kitchen-store,
 # kitchen-editor (the Code workspace), kitchen-dataframe and kitchen-table (tables), kitchen-chat
 # (agents and the MCP host), kitchen-views (the dock, the clock), kitchen-tools (separate programs)

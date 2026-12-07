@@ -33,6 +33,11 @@ gpui-kit.workspace = true
 kitchen-ui.workspace = true
 kitchen-shell.workspace = true
 kitchen-pipeline.workspace = true
+# kitchen's views: one clock and selection, the time panel, charts bound to time
+kitchen-views.workspace = true
+kitchen-plot = { workspace = true, features = ["gpui"] }
+kitchen-time.workspace = true
+kitchen-scene.workspace = true
 
 [dev-dependencies]
 # Headless UI tests (`#[gpui_kit::test]`)

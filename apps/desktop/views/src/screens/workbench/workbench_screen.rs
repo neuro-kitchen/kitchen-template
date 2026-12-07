@@ -12,16 +12,28 @@ use {{px}}_app_viewmodels::runtime::ProjectRuntime;
 use {{px}}_app_viewmodels::screens::workbench::Workbench;
 use {{px}}_session::{Command, Document};
 
-use super::components::status_line;
+use super::components::{SignalViews, status_line};
+use {{px}}_app_viewmodels::screens::workbench::first_signal;
 
 pub struct WorkbenchScreen {
     model: Workbench,
     runtime: Option<ProjectRuntime>,
+    /// The first source in kitchen's views (a time panel and a histogram), when it opens.
+    signal: Option<SignalViews>,
 }
 
 impl WorkbenchScreen {
-    pub fn new(document: Document, runtime: Option<ProjectRuntime>, _window: &mut Window, _cx: &mut Context<Self>) -> Self {
-        Self { model: Workbench::new(document), runtime }
+    pub fn new(document: Document, runtime: Option<ProjectRuntime>, _window: &mut Window, cx: &mut Context<Self>) -> Self {
+        let mut model = Workbench::new(document);
+        let signal = match first_signal(model.document()) {
+            Ok(Some(data)) => Some(SignalViews::new(data, cx)),
+            Ok(None) => None,
+            Err(why) => {
+                model.tell(format!("not shown: {why}"));
+                None
+            }
+        };
+        Self { model, runtime, signal }
     }
 
     /// The view-model (for tests and the app's commands).
@@ -100,6 +112,7 @@ impl Render for WorkbenchScreen {
             .child(div().font_weight(FontWeight::SEMIBOLD).child(SharedString::from(summary.name)))
             .child(div().text_xs().text_color(color::text_muted()).child(SharedString::from(summary.counts)))
             .children(panels)
+            .children(self.signal.as_ref().map(SignalViews::element))
             .child(div().flex_1())
             .child(status_line(self.model.status()))
     }
