@@ -33,3 +33,7 @@ lines. CI runs both on every pull request.
   compiled-in runtime against the host.
 - **Programs end with `kitchen_compute::exit_now`.** Libraries never call it.
 {%- endif %}
+
+The rules for speed, threads, reading, GPUs, drawing and the browser that every app on kitchen
+follows are in kitchen's guide:
+[Performance and data rules](https://neuro-kitchen.github.io/kitchen/learn/performance-and-data/).
