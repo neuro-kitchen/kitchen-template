@@ -1,0 +1,31 @@
+[package]
+name = "{{px}}-app-web"
+description = "The {{px}} app in a browser tab: the entry point of the app core built for WebAssembly (build.sh makes the page)"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+authors.workspace = true
+license.workspace = true
+repository.workspace = true
+publish = false
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+# Everything is for the browser; on other targets the crate is empty (so the workspace builds)
+[target.'cfg(target_family = "wasm")'.dependencies]
+# No compute runtime: the page draws; its server or its engine worker computes
+{{px}}-app-api.workspace = true
+{{px}}-app-views = { workspace = true, default-features = false }
+{{px}}-app-{{domain}}.workspace = true
+{{px}}-core.workspace = true
+{{px}}-session.workspace = true
+gpui-kit.workspace = true
+kitchen-network.workspace = true
+kitchen-ui.workspace = true
+kitchen-web.workspace = true
+wasm-bindgen.workspace = true
+wasm-bindgen-futures.workspace = true
+web-sys = { workspace = true, features = ["Window"] }
+js-sys.workspace = true
+log = "0.4"

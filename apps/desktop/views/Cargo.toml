@@ -1,0 +1,39 @@
+[package]
+name = "{{px}}-app-views"
+description = "The {{px}} app's views (MVVM): drawing only, over {{px}}-app-viewmodels, in kitchen-shell's frame with kitchen's Pipeline workspace; shared by the desktop and browser builds"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+authors.workspace = true
+license.workspace = true
+repository.workspace = true
+publish = false
+
+[features]
+{%- if gpu %}
+default = ["wgpu", "cuda", "cpu"]
+wgpu = ["{{px}}-app-viewmodels/wgpu"]
+cpu = ["{{px}}-app-viewmodels/cpu"]
+cuda = ["{{px}}-app-viewmodels/cuda"]
+hip = ["{{px}}-app-viewmodels/hip"]
+{%- else %}
+default = []
+{%- endif %}
+
+[dependencies]
+{{px}}-app-viewmodels = { workspace = true, default-features = false }
+{{px}}-app-api.workspace = true
+{{px}}-pipeline = { workspace = true, default-features = false }
+{{px}}-session.workspace = true
+kitchen-contract.workspace = true
+# GPUI and the shared UI of the neuro-kitchen apps: kitchen-ui (the Design System's tokens and
+# widgets), kitchen-shell (the frame: title bar, workspaces, menus, commands, keys) and
+# kitchen-pipeline (the Pipeline workspace, on {{px}}'s catalog)
+gpui-kit.workspace = true
+kitchen-ui.workspace = true
+kitchen-shell.workspace = true
+kitchen-pipeline.workspace = true
+
+[dev-dependencies]
+# Headless UI tests (`#[gpui_kit::test]`)
+gpui-kit = { workspace = true, features = ["test-support"] }

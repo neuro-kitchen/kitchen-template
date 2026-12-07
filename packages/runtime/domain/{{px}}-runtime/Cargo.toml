@@ -1,0 +1,35 @@
+[package]
+name = "{{px}}-runtime"
+description = "{{px}} on kitchen's runtime: its names on the wire, the runner kitchen-client's Local runs jobs with, and the same runtime served by kitchen-server"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+authors.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[features]
+{%- if gpu %}
+default = ["wgpu", "cuda", "cpu"]
+wgpu = ["{{px}}-pipeline/wgpu"]
+cpu = ["{{px}}-pipeline/cpu"]
+cuda = ["{{px}}-pipeline/cuda"]
+hip = ["{{px}}-pipeline/hip"]
+{%- else %}
+default = []
+{%- endif %}
+
+[dependencies]
+{{px}}-core.workspace = true
+{{px}}-formats.workspace = true
+{{px}}-data.workspace = true
+{{px}}-pipeline.workspace = true
+kitchen-contract.workspace = true
+kitchen-engine.workspace = true
+kitchen-client.workspace = true
+kitchen-network.workspace = true
+serde_json.workspace = true
+
+# Serving is native only (QUIC, TLS): a page reaches a runtime, it does not serve one
+[target.'cfg(not(target_family = "wasm"))'.dependencies]
+kitchen-server.workspace = true

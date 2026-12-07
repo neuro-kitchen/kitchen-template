@@ -1,0 +1,12 @@
+[package]
+name = "{{px}}-hub"
+description = "{{px}}'s published artifacts (model weights, reference data): the catalog, fetched and verified by kitchen-downloads into the user cache"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+authors.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[dependencies]
+kitchen-downloads.workspace = true

@@ -1,0 +1,75 @@
+# {{px}}'s layout, as data: `cargo xtask check-layers` checks it in CI (docs: Structure → Rules).
+# The format is the one lucem and dsp-kitchen use: licences per crate, the one build, the places
+# and their rules, exceptions with why. Nothing here is free text.
+
+[project]
+name = "{{project-name}}"
+# Crates are `{{px}}-*`; environment variables `{{PX}}_*` (kitchen-compute's prefix, {{px}}-core::init)
+prefix = "{{px}}"
+env_prefix = "{{PX}}"
+# Computes on the GPU (CubeCL kernels through kitchen-compute): `cargo xtask new-op` writes a
+# kernel and its device launch when true, a host operation only when false
+gpu = {{gpu}}
+domain = "{{domain}}"
+# The licence of every crate not listed below
+license = "MIT OR Apache-2.0"
+
+# Crates under another licence (an upstream's: packages/{{domain}}/<family>/), with it. Only their
+# own program in tools/ links them (docs: CLI and tools)
+[project.licenses]
+# "{{px}}-upstream-example" = "GPL-3.0-only"
+
+[template]
+# Which kitchen-template this project started from
+source = "https://github.com/neuro-kitchen/kitchen-template"
+version = "0.0.4"
+
+# The one build (`cargo xtask build`, `cargo xtask test`; `cargo vb` / `cargo vt`): one profile and
+# one feature set, so the build and the tests share what they compiled
+[build]
+profile = "validate"
+# Built by their own tools: the Python extension (maturin), the browser builds (wasm32, build.sh)
+exclude = ["{{px}}-py", "{{px}}-app-web", "{{px}}-engine-web"]
+# The desktop binary has no tests of its own (its UI tests are {{px}}-app-views')
+exclude_tests = ["{{px}}-app"]
+features = []
+
+# Where each crate sits, and what it may depend on, follow from its folder:
+#
+#   packages/<package>/<part>/   libraries, never a screen or a main()
+#   apps/<app>/                  how people use the packages; apps/<app>/plugins/, apps/<app>/api/
+#   tools/                       programs the apps run (own licence, own release)
+#   benchmarks/, xtask/          never published: no rule
+#
+# 1. packages → packages: a package sees itself and the packages before it in `packages`; inside
+#    one, a part sees itself and the parts before it in `parts`. A package never knows an app.
+# 2. apps → packages and their own crates; never another app.
+# 3. An app's plugin → the packages and its own app's api/ only.
+# 4. tools → packages only.
+# Outside crates each part may not reach are refused by name prefix (`forbid`, unless `allow`).
+[layout]
+packages = ["hub", "{{px}}", "{{domain}}", "runtime", "python"]
+# A family part (upstream-licensed crates, e.g. "sorters") goes between lib and domain
+parts = ["lib", "domain", "bindings"]
+
+# packages/*/lib: compute only, usable from a notebook: kitchen's published compute libraries only
+[places.lib]
+forbid = ["kitchen-", "gpui"]
+allow = ["kitchen-compute", "kitchen-math", "kitchen-threads", "kitchen-dataframe", "kitchen-downloads"]
+
+# packages/*/domain: what the runtime walks; no drawing
+[places.domain]
+forbid = ["gpui", "kitchen-ui", "kitchen-table", "kitchen-shell", "kitchen-views", "kitchen-pipeline", "kitchen-editor"]
+
+[places.bindings]
+forbid = ["gpui", "kitchen-ui", "kitchen-table", "kitchen-shell", "kitchen-views", "kitchen-pipeline", "kitchen-editor"]
+
+[places.tools]
+forbid = ["gpui", "kitchen-ui", "kitchen-table", "kitchen-shell", "kitchen-views"]
+
+[rules]
+# Dependencies against the rules that exist today, each with why and the step that drops it; the
+# check fails if one is added without being listed here, or if one listed no longer happens.
+exceptions = []
+max_file_lines = 1000
+line_exceptions = []

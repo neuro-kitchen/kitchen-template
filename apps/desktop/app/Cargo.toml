@@ -1,0 +1,37 @@
+[package]
+name = "{{px}}-app"
+description = "The {{px}} desktop app: {{px}}-app-views in a window, on the project's runtime, with the plugins it is built with"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+authors.workspace = true
+license.workspace = true
+repository.workspace = true
+publish = false
+
+[features]
+{%- if gpu %}
+default = ["wgpu", "cuda", "cpu", "{{domain}}"]
+wgpu = ["{{px}}-app-runtime/wgpu", "{{px}}-app-views/wgpu"]
+cpu = ["{{px}}-app-runtime/cpu", "{{px}}-app-views/cpu"]
+cuda = ["{{px}}-app-runtime/cuda", "{{px}}-app-views/cuda"]
+hip = ["{{px}}-app-runtime/hip", "{{px}}-app-views/hip"]
+{%- else %}
+default = ["{{domain}}"]
+{%- endif %}
+# The domain inside the app (apps/desktop/plugins/{{domain}})
+{{domain}} = ["dep:{{px}}-app-{{domain}}"]
+
+[dependencies]
+{{px}}-runtime.workspace = true
+{{px}}-app-runtime.workspace = true
+{{px}}-app-api.workspace = true
+{{px}}-app-views.workspace = true
+{{px}}-app-{{domain}} = { workspace = true, optional = true }
+{{px}}-session.workspace = true
+kitchen-ui.workspace = true
+anyhow.workspace = true
+clap.workspace = true
+gpui-kit.workspace = true
+tracing.workspace = true
+tracing-subscriber.workspace = true

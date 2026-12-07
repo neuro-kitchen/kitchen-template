@@ -1,0 +1,41 @@
+[package]
+name = "{{px}}-cli"
+description = "{{px}} from the command line: pipelines on the project's runtime, sessions, and the runtime served to pages and computers"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+authors.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[[bin]]
+name = "{{px}}"
+path = "src/main.rs"
+
+[features]
+{%- if gpu %}
+default = ["wgpu", "cuda", "cpu"]
+wgpu = ["{{px}}-runtime/wgpu"]
+cpu = ["{{px}}-runtime/cpu"]
+cuda = ["{{px}}-runtime/cuda"]
+hip = ["{{px}}-runtime/hip"]
+{%- else %}
+default = []
+{%- endif %}
+
+[dependencies]
+{{px}}-core.workspace = true
+{{px}}-pipeline.workspace = true
+{{px}}-runtime.workspace = true
+{{px}}-session.workspace = true
+kitchen-client.workspace = true
+kitchen-contract.workspace = true
+kitchen-network.workspace = true
+kitchen-server.workspace = true
+anyhow.workspace = true
+clap.workspace = true
+schemars.workspace = true
+serde_json.workspace = true
+tokio.workspace = true
+tracing.workspace = true
+tracing-subscriber.workspace = true

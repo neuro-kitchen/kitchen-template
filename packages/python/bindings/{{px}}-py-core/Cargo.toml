@@ -1,0 +1,34 @@
+[package]
+name = "{{px}}-py-core"
+description = "Python bindings of the {{px}} library crates: {% if gpu %}runtime, {% endif %}ops, pipeline"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+authors.workspace = true
+license.workspace = true
+repository.workspace = true
+publish = false
+
+[features]
+{%- if gpu %}
+default = ["wgpu", "cuda", "cpu"]
+wgpu = ["{{px}}/wgpu", "{{px}}-pipeline/wgpu"]
+cpu = ["{{px}}/cpu", "{{px}}-pipeline/cpu"]
+cuda = ["{{px}}/cuda", "{{px}}-pipeline/cuda"]
+hip = ["{{px}}/hip", "{{px}}-pipeline/hip"]
+{%- else %}
+default = []
+{%- endif %}
+
+[dependencies]
+{{px}}.workspace = true
+{{px}}-pipeline = { workspace = true, default-features = false }
+kitchen-contract.workspace = true
+schemars.workspace = true
+{%- if gpu %}
+cubecl.workspace = true
+{%- endif %}
+numpy.workspace = true
+pyo3.workspace = true
+pyo3-stub-gen.workspace = true
+serde_json.workspace = true

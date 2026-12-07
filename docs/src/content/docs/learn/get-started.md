@@ -22,7 +22,7 @@ The device is chosen at run time: `{{px}}.runtime.set("cuda")`, a `runtime=` arg
 {%- else %}
 ```bash
 pip install {{px}}
-{{px}} doctor           # what this build can do: formats, operations
+{{px}} doctor           # what this build can do: its operations
 ```
 
 ```python

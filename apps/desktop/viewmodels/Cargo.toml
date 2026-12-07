@@ -1,0 +1,31 @@
+[package]
+name = "{{px}}-app-viewmodels"
+description = "The {{px}} app's view-models (MVVM): each screen's state and commands, no drawing; and the AppPlugin interface a domain arrives through"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+authors.workspace = true
+license.workspace = true
+repository.workspace = true
+publish = false
+
+[features]
+{%- if gpu %}
+default = ["wgpu", "cuda", "cpu"]
+wgpu = ["{{px}}-app-runtime/wgpu"]
+cpu = ["{{px}}-app-runtime/cpu"]
+cuda = ["{{px}}-app-runtime/cuda"]
+hip = ["{{px}}-app-runtime/hip"]
+{%- else %}
+default = []
+{%- endif %}
+
+[dependencies]
+{{px}}-app-runtime.workspace = true
+# Generic formats; the domain's come from plugins
+{{px}}-formats.workspace = true
+# The session document, its commands and undo
+{{px}}-session.workspace = true
+kitchen-contract.workspace = true
+kitchen-client.workspace = true
+tracing.workspace = true

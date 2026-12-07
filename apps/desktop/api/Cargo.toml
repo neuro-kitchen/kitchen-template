@@ -1,0 +1,16 @@
+[package]
+name = "{{px}}-app-api"
+description = "What a {{px}} app plugin may use: the plugin traits (formats, panels), the app's command ids and its shared UI pieces; plugins depend on this crate only"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+authors.workspace = true
+license.workspace = true
+repository.workspace = true
+publish = false
+
+[dependencies]
+{{px}}-app-viewmodels = { workspace = true, default-features = false }
+{{px}}-session.workspace = true
+gpui-kit.workspace = true
+kitchen-ui.workspace = true

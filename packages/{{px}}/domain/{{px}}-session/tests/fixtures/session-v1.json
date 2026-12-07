@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "name": "fixture",
+  "sources": ["data/example.f32"],
+  "pipeline": {
+    "version": 1,
+    "app": "{{px}}",
+    "sources": { "raw": "signal" },
+    "nodes": { "calibrated": { "op": "{{px}}:scale", "params": { "factor": 0.5 } } },
+    "edges": [["raw", "calibrated.signal"]],
+    "outputs": { "calibrated": "calibrated.signal" }
+  },
+  "views": [{ "id": "main", "node": "calibrated" }]
+}

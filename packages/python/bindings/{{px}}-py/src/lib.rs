@@ -1,0 +1,24 @@
+//! `{{px}}._native`: the one extension module behind the `{{px}}` Python package. Binding crates
+//! add their submodules here; one extension keeps one CubeCL device per runtime, so device buffers
+//! move between modules without a copy through the host.
+
+use pyo3::prelude::*;
+
+#[pymodule]
+fn _native(m: &Bound<'_, PyModule>) -> PyResult<()> {
+    {{px}}_py_core::register(m)?;
+    #[cfg(feature = "{{domain}}")]
+    {{px}}_py_{{domain}}::register(m)?;
+    m.add("__version__", env!("CARGO_PKG_VERSION"))?;
+    Ok(())
+}
+
+pyo3_stub_gen::module_variable!("{{px}}._native", "__version__", String, env!("CARGO_PKG_VERSION").to_string());
+
+/// Stub information for `src/bin/stub_gen.rs`, read from `packages/python/pyproject.toml` (two
+/// levels above this crate: module name, Python source folder).
+pub fn stub_info() -> pyo3_stub_gen::Result<pyo3_stub_gen::StubInfo> {
+    let manifest_dir: &std::path::Path = env!("CARGO_MANIFEST_DIR").as_ref();
+    let project = manifest_dir.parent().and_then(|p| p.parent()).expect("{{px}}-py sits in packages/python/bindings");
+    pyo3_stub_gen::StubInfo::from_pyproject_toml(project.join("pyproject.toml"))
+}

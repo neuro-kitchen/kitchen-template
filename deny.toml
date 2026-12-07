@@ -1,7 +1,7 @@
 # cargo-deny: supply-chain checks in CI (`cargo deny check`, supply-chain.yml) and locally.
 # - advisories: no crate with a known vulnerability (RustSec), none yanked;
-# - licenses: only the licences listed; crates under another licence (third_party/) are named one
-#   by one under `exceptions`, and kitchen.toml [rules.isolated] keeps them out of linked crates;
+# - licenses: only the licences listed; crates under another licence (a package's `<family>/<upstream>` part) are named one
+#   by one under `exceptions`, and {{px}}.toml [rules] isolated keeps them out of linked crates;
 # - bans: no wildcard versions, one gpui-kit and one wgpu (two would mean two `Theme` globals or
 #   two GPU stacks);
 # - sources: crates.io, and kitchen's repository for its release tags.

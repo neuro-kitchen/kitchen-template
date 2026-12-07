@@ -1,0 +1,33 @@
+[package]
+name = "{{px}}-pipeline"
+description = "{{px}}'s operations described to the neuro-kitchen contract (their ports and parameters), and the engine that runs them over {{px}}'s data"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+authors.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[features]
+{%- if gpu %}
+default = ["wgpu", "cuda", "cpu"]
+wgpu = ["{{px}}-ops/wgpu"]
+cpu = ["{{px}}-ops/cpu"]
+cuda = ["{{px}}-ops/cuda"]
+hip = ["{{px}}-ops/hip"]
+{%- else %}
+default = []
+{%- endif %}
+
+[dependencies]
+{{px}}-core.workspace = true
+{{px}}-ops.workspace = true
+{{px}}-data.workspace = true
+kitchen-contract.workspace = true
+kitchen-engine.workspace = true
+{%- if gpu %}
+cubecl.workspace = true
+{%- endif %}
+
+[dev-dependencies]
+{{px}}-formats.workspace = true

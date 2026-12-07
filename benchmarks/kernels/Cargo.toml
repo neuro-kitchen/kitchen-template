@@ -7,10 +7,13 @@ license.workspace = true
 publish = false
 
 [dependencies]
-{{px}}-model = { workspace = true, features = ["compute"] }
-{{px}}-ops.workspace = true
+{{px}}-core = { workspace = true, features = ["compute"] }
 cubecl.workspace = true
 serde_json.workspace = true
+
+[dev-dependencies]
+# The kernels timed (tests/bench)
+{{px}}-ops.workspace = true
 
 [[test]]
 name = "bench"

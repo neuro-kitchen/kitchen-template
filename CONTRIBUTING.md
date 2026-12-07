@@ -14,7 +14,7 @@ cargo xtask build                         # every crate, wgpu + CUDA + CPU runti
 {%- else %}
 cargo xtask build                         # every crate, --profile validate
 {%- endif %}
-cd bindings/python && uv run --project ../.. maturin develop --profile validate && cd ../..
+cd packages/python && uv run --project ../.. maturin develop --profile validate && cd ../..
 ```
 {%- if gpu %}
 
@@ -64,21 +64,28 @@ same profile and features. Any other combination recompiles
 
 ## Working on kitchen at the same time
 
-The shared crates ({% if gpu %}`kitchen-compute`, {% endif %}`kitchen-ui`, `kitchen-shell`) come from a kitchen release tag. To use
-a local kitchen checkout, put a `.cargo/config.toml` in the folder that holds both checkouts.
-Cargo reads it from parent folders, so this repository's own committed config stays untouched:
+The kitchen crates come from kitchen's `versions/v0.0.16` branch (then its tag){% if gpu %}, and
+`kitchen-compute` from crates.io{% endif %}. To use a local kitchen checkout, put a `.cargo/config.toml` in the
+folder that holds both checkouts. Cargo reads it from parent folders, so this repository's own
+committed config stays untouched. Patch every kitchen crate the project uses, or two copies end up
+in the build:
 
 ```toml
 [patch."https://github.com/neuro-kitchen/kitchen"]
-{%- if gpu %}
-kitchen-compute = { path = "kitchen/crates/kitchen-compute" }
-{%- endif %}
-kitchen-ui = { path = "kitchen/crates/kitchen-ui" }
-kitchen-shell = { path = "kitchen/crates/kitchen-shell" }
+kitchen-contract = { path = "kitchen/data/kitchen-contract" }
+kitchen-engine = { path = "kitchen/runtime/kitchen-engine" }
+kitchen-client = { path = "kitchen/runtime/kitchen-client" }
+kitchen-server = { path = "kitchen/runtime/kitchen-server" }
+kitchen-network = { path = "kitchen/runtime/kitchen-network" }
+kitchen-web = { path = "kitchen/runtime/kitchen-web" }
+kitchen-downloads = { path = "kitchen/runtime/kitchen-downloads" }
+kitchen-ui = { path = "kitchen/interface/kitchen-ui" }
+kitchen-shell = { path = "kitchen/interface/kitchen-shell" }
+kitchen-pipeline = { path = "kitchen/interface/kitchen-pipeline" }
 ```
 
 ## Licences
 
-{{px}} is MIT OR Apache-2.0. Code ported from another project lives in `third_party/` under its
-upstream's licence (see [ARCHITECTURE.md](ARCHITECTURE.md#licences)). By contributing, you agree
+{{px}} is MIT OR Apache-2.0. Code ported from another project lives in its package's `<family>/<upstream>` part
+under its upstream's licence (see [ARCHITECTURE.md](ARCHITECTURE.md#licences)). By contributing, you agree
 that your contribution is licensed the same way as the code it changes.

@@ -1,40 +1,41 @@
 [workspace]
-resolver = "2"
-# Folders are the layers of kitchen.toml (ARCHITECTURE.md): `cargo xtask check-layers` holds every
-# crate to its layer.
+resolver = "3"
+# Folders are places of {{px}}.toml's [layout]: `cargo xtask check-layers` holds every crate to
+# its place (docs: Structure). Members in tree order, lowest first.
 members = [
-    # The domain: the project's own part (the model of MVVM)
-    "domain/{{px}}-model",
-    "domain/{{px}}-ops",
-    "domain/{{px}}-formats",
-    "domain/{{px}}-{{domain}}",
-    "domain/{{px}}",
-    # Pipeline engine and the session document (what the app, the command line and an agent edit)
-    "engine/{{px}}-pipeline",
-    "engine/{{px}}-session",
-    # The engine in a browser worker (WebAssembly; empty on other targets)
-    "engine/{{px}}-engine-web",
-    # Upstream code under its own licence: one crate per upstream project (third_party/README.md)
-    # "third_party/<upstream>",
-    # The project's catalog of published artifacts (downloads: kitchen-hub)
-    "hub/{{px}}-hub",
-    # Serving and viewing (transport: kitchen-net)
-    "serve/{{px}}-stream",
-    "serve/{{px}}-view",
-    # Front ends
-    "app/{{px}}-cli",
-    "app/{{px}}-mcp",
-    # The app, MVVM: view-models (state, commands; no drawing), views (drawing only), the builds
-    "app/{{px}}-viewmodels",
-    "app/{{px}}-views",
-    "app/{{px}}-app",
-    "app/{{px}}-app-web",
-    # Plugins: app/ domain plugins of the app; cli/ separate programs the command line runs
-    "plugins/app/{{px}}-app-{{domain}}",
-    # Bindings: {{px}}-py is the one extension; the binding crates register into it
-    "bindings/python/{{px}}-py",
-    "bindings/python/{{px}}-py-core",
-    "bindings/python/{{px}}-py-{{domain}}",
+    # packages/: what things do. Libraries only, never a screen or a main(). A package sees the
+    # packages before it; inside one, lib → domain, pointing down.
+    # hub: verified downloads of the project's artifacts (knows no domain)
+    "packages/hub/lib/{{px}}-hub",
+    # {{px}}: the core. lib: compute (usable from a notebook); domain: what the runtime walks
+    "packages/{{px}}/lib/{{px}}-core",
+    "packages/{{px}}/lib/{{px}}-ops",
+    "packages/{{px}}/lib/{{px}}",
+    "packages/{{px}}/domain/{{px}}-data",
+    "packages/{{px}}/domain/{{px}}-formats",
+    "packages/{{px}}/domain/{{px}}-pipeline",
+    "packages/{{px}}/domain/{{px}}-session",
+    # {{domain}}: the field's own algorithms, on the core
+    "packages/{{domain}}/lib/{{px}}-{{domain}}",
+    # runtime: {{px}} on kitchen's runtime (Runner, Local, the server)
+    "packages/runtime/domain/{{px}}-runtime",
+    # python: the `{{px}}` Python package; {{px}}-py is the one extension (maturin)
+    "packages/python/bindings/{{px}}-py-core",
+    "packages/python/bindings/{{px}}-py-{{domain}}",
+    "packages/python/bindings/{{px}}-py",
+    # apps/: how people use the packages, one folder per app; an app never sees another.
+    # desktop (also built for the browser), MVVM: runtime → viewmodels → api → views → app / web;
+    # plugins on api/ only
+    "apps/desktop/runtime",
+    "apps/desktop/viewmodels",
+    "apps/desktop/api",
+    "apps/desktop/views",
+    "apps/desktop/app",
+    "apps/desktop/web",
+    "apps/desktop/engine-web",
+    "apps/desktop/plugins/{{domain}}",
+    "apps/cli",
+    # tools/: programs the apps run, never link (own licence, own release): none yet (tools/README.md)
     # Never published
 {%- if gpu %}
     "benchmarks/kernels",
@@ -51,128 +52,89 @@ license = "MIT OR Apache-2.0"
 repository = "https://github.com/neuro-kitchen/{{project-name}}"
 readme = "README.md"
 
+# Where `cargo xtask` finds the layout ({{px}}.toml): xtask is the same in every project
+[workspace.metadata.kitchen]
+layout = "{{px}}.toml"
+
 [workspace.dependencies]
 # ---- Workspace crates (path + version: publishable) ----
-{{px}} = { path = "domain/{{px}}", version = "0.0.1" }
-{{px}}-model = { path = "domain/{{px}}-model", version = "0.0.1", default-features = false }
-{{px}}-formats = { path = "domain/{{px}}-formats", version = "0.0.1", default-features = false }
-{{px}}-ops = { path = "domain/{{px}}-ops", version = "0.0.1", default-features = false }
-{{px}}-pipeline = { path = "engine/{{px}}-pipeline", version = "0.0.1", default-features = false }
-{{px}}-session = { path = "engine/{{px}}-session", version = "0.0.1", default-features = false }
-{{px}}-{{domain}} = { path = "domain/{{px}}-{{domain}}", version = "0.0.1", default-features = false }
-{{px}}-hub = { path = "hub/{{px}}-hub", version = "0.0.1" }
-{{px}}-stream = { path = "serve/{{px}}-stream", version = "0.0.1", default-features = false }
-{{px}}-view = { path = "serve/{{px}}-view", version = "0.0.1", default-features = false }
-{{px}}-mcp = { path = "app/{{px}}-mcp", version = "0.0.1" }
-{{px}}-viewmodels = { path = "app/{{px}}-viewmodels", version = "0.0.1", default-features = false }
-{{px}}-views = { path = "app/{{px}}-views", version = "0.0.1", default-features = false }
-{{px}}-app-{{domain}} = { path = "plugins/app/{{px}}-app-{{domain}}", version = "0.0.1", default-features = false }
-{{px}}-py-core = { path = "bindings/python/{{px}}-py-core", default-features = false }
-{{px}}-py-{{domain}} = { path = "bindings/python/{{px}}-py-{{domain}}", default-features = false }
+{{px}}-hub = { path = "packages/hub/lib/{{px}}-hub", version = "0.0.1" }
+{{px}}-core = { path = "packages/{{px}}/lib/{{px}}-core", version = "0.0.1", default-features = false }
+{{px}}-ops = { path = "packages/{{px}}/lib/{{px}}-ops", version = "0.0.1", default-features = false }
+{{px}} = { path = "packages/{{px}}/lib/{{px}}", version = "0.0.1", default-features = false }
+{{px}}-data = { path = "packages/{{px}}/domain/{{px}}-data", version = "0.0.1", default-features = false }
+{{px}}-formats = { path = "packages/{{px}}/domain/{{px}}-formats", version = "0.0.1" }
+{{px}}-pipeline = { path = "packages/{{px}}/domain/{{px}}-pipeline", version = "0.0.1", default-features = false }
+{{px}}-session = { path = "packages/{{px}}/domain/{{px}}-session", version = "0.0.1" }
+{{px}}-{{domain}} = { path = "packages/{{domain}}/lib/{{px}}-{{domain}}", version = "0.0.1", default-features = false }
+{{px}}-runtime = { path = "packages/runtime/domain/{{px}}-runtime", version = "0.0.1", default-features = false }
+{{px}}-py-core = { path = "packages/python/bindings/{{px}}-py-core", default-features = false }
+{{px}}-py-{{domain}} = { path = "packages/python/bindings/{{px}}-py-{{domain}}", default-features = false }
+{{px}}-app-runtime = { path = "apps/desktop/runtime", default-features = false }
+{{px}}-app-viewmodels = { path = "apps/desktop/viewmodels", default-features = false }
+{{px}}-app-api = { path = "apps/desktop/api", default-features = false }
+{{px}}-app-views = { path = "apps/desktop/views", default-features = false }
+{{px}}-app-{{domain}} = { path = "apps/desktop/plugins/{{domain}}", default-features = false }
 
-# ---- neuro-kitchen shared crates (github.com/neuro-kitchen/kitchen), from one release tag ----
-# All from one kitchen release: kitchen-ui and kitchen-shell share one `Theme` global
-{%- if gpu %}, and
-# kitchen-compute pins the CubeCL every crate here uses
-{%- endif %}. Working on kitchen at the same time:
-# put a [patch."https://github.com/neuro-kitchen/kitchen"] in a `.cargo/config.toml` in the folder that holds both checkouts (cargo
-# reads it from the parent folders too), e.g. `kitchen-ui = { path = "kitchen/crates/kitchen-ui" }`.
-# From the tag: most kitchen crates are not on crates.io. Upgrade by changing every tag at once.
+# ---- neuro-kitchen shared crates (github.com/neuro-kitchen/kitchen), all from one source ----
+# Two copies of kitchen-ui would be two `Theme` globals; two of kitchen-contract two sets of types.
+# kitchen v0.0.16 is not tagged yet: the branch until it is, then `tag = "v0.0.16"` on every line.
+# Working on kitchen at the same time: a [patch] in a parent folder (CONTRIBUTING.md).
+kitchen-contract = { git = "https://github.com/neuro-kitchen/kitchen", branch = "versions/v0.0.16" }
+kitchen-engine = { git = "https://github.com/neuro-kitchen/kitchen", branch = "versions/v0.0.16" }
+kitchen-client = { git = "https://github.com/neuro-kitchen/kitchen", branch = "versions/v0.0.16" }
+kitchen-server = { git = "https://github.com/neuro-kitchen/kitchen", branch = "versions/v0.0.16" }
+kitchen-network = { git = "https://github.com/neuro-kitchen/kitchen", branch = "versions/v0.0.16" }
+kitchen-web = { git = "https://github.com/neuro-kitchen/kitchen", branch = "versions/v0.0.16" }
+kitchen-downloads = { git = "https://github.com/neuro-kitchen/kitchen", branch = "versions/v0.0.16" }
+kitchen-ui = { git = "https://github.com/neuro-kitchen/kitchen", branch = "versions/v0.0.16" }
+kitchen-shell = { git = "https://github.com/neuro-kitchen/kitchen", branch = "versions/v0.0.16" }
+kitchen-pipeline = { git = "https://github.com/neuro-kitchen/kitchen", branch = "versions/v0.0.16" }
+# Also there, turned on with the first need: kitchen-scripts (script ops), kitchen-store,
+# kitchen-editor (the Code workspace), kitchen-dataframe and kitchen-table (tables), kitchen-chat
+# (agents and the MCP host), kitchen-views (the dock, the clock), kitchen-tools (separate programs)
 {%- if gpu %}
-kitchen-compute = { git = "https://github.com/neuro-kitchen/kitchen", tag = "v0.0.9", version = "0.0.9", default-features = false }
+# Compute: its own repository, from crates.io (decision 0018)
+kitchen-compute = { version = "0.0.2", default-features = false }
 {%- endif %}
-kitchen-ui = { git = "https://github.com/neuro-kitchen/kitchen", tag = "v0.0.9", version = "0.0.9" }
-kitchen-shell = { git = "https://github.com/neuro-kitchen/kitchen", tag = "v0.0.9", version = "0.0.9" }
-# Also in kitchen: kitchen-net (a server's certificate authority, pairing with a short code, TLS for
-# QUIC), kitchen-hub (verified downloads and the model cache), kitchen-pipeline (steps, graphs,
-# scripts checked and confirmed). Turn them on with the first server, download or pipeline step.
-# kitchen-net = { git = "https://github.com/neuro-kitchen/kitchen", tag = "v0.0.9", version = "0.0.9" }
-# kitchen-hub = { git = "https://github.com/neuro-kitchen/kitchen", tag = "v0.0.9", version = "0.0.9" }
-# kitchen-pipeline = { git = "https://github.com/neuro-kitchen/kitchen", tag = "v0.0.9", version = "0.0.9" }
-# kitchen-table = "0.0.1"
 {%- if gpu %}
 
 # ---- Compute ----
 # The version kitchen-compute is built with: crates with `#[cube]` kernels name it themselves (the
 # proc macro needs the crate under its own name)
 cubecl = { version = "0.11.4", default-features = false, features = ["std", "stdlib", "persistence"] }
-# Kernel library on CubeCL (matmul, FFT); CubeCL itself has no matmul since 0.11
-cubek-matmul = "0.3.1"
-cubek-fft = "0.3.1"
-cubek-std = "0.3.1"
-bytemuck = { version = "1.25.2", features = ["derive"] }
-half = "2.7.1"
 num-traits = "0.2.19"
-num-complex = "0.4.6"
-safetensors = "0.8.0"
 {%- else %}
 
 # ---- Numbers ----
 num-traits = "0.2.19"
 {%- endif %}
 
-# ---- Tables: Polars only through kitchen-table (kitchen.toml [rules] forbids naming polars). Add
-# `kitchen-table` above when the first crate needs data frames ----
-
-# ---- Formats ----
-zarrs = { version = "0.23.14", default-features = false, features = ["blosc", "crc32c", "gzip", "sharding", "zstd"] }
-memmap2 = "0.9.12"
-flate2 = "1.1.11"
-
 # ---- Command line ----
 clap = { version = "4.6.7", features = ["derive", "cargo", "env"] }
-anstream = "1.0.0"
-anstyle = "1.0.14"
 
-# ---- UI (GPUI through gpui-kit). Pinned exactly: gpui-kit pins a weekly GPUI snapshot; update it
-# together with kitchen-ui (the two must share one gpui-kit) ----
-gpui-kit = { version = "=0.11.0", features = ["syntect"] }
-wgpu = "30.0.1"
-sysinfo = { version = "0.40.3", default-features = false, features = ["system"] }
-rfd = "0.18.0"
-image = { version = "0.25.10", default-features = false, features = ["png"] }
+# ---- UI (GPUI through gpui-kit): the version kitchen-ui uses (one gpui-kit in the build) ----
+gpui-kit = { version = "0.11.0", features = ["syntect"] }
 
 # ---- Python ----
 pyo3 = "0.30.1"
 numpy = "0.30.0"
 pyo3-stub-gen = "0.23.2"
 
-# ---- Serving: QUIC (kitchen-net brings TLS, the authority and pairing), protobuf on the wire ----
-quinn = "0.11.12"
-rustls = { version = "0.23.46", default-features = false, features = ["ring", "std"] }
-rcgen = "0.14.10"
-prost = "0.14.6"
-prost-build = "0.14.6"
-protox = "0.10.0"
-
-# ---- Agents (MCP): the official Rust SDK ----
-rmcp = { version = "3.9.0", default-features = false, features = ["server", "macros", "transport-io"] }
-
 # ---- The browser (WebAssembly) ----
 wasm-bindgen = "0.2"
 wasm-bindgen-futures = "0.4"
 js-sys = "0.3"
 web-sys = "0.3"
-web-time = "1.1.0"
-
-# ---- Downloads (until {{px}}-hub moves onto kitchen-hub) ----
-ureq = "3.5.1"
-sha2 = "0.11.1"
-hex = "0.4.3"
-dirs = "7.0.0"
 
 # ---- Common ----
 serde = { version = "1.0.229", features = ["derive"] }
 serde_json = "1.0.154"
 toml = "1.2.1"
-# settings.toml and the like: edits that keep the user's comments
-toml_edit = "0.25.19"
 schemars = "1.2.3"
 thiserror = "2.0.21"
 anyhow = "1.0.104"
-rayon = "1.12.0"
 tokio = { version = "1.54.1", features = ["full"] }
-async-channel = "2.5.0"
 tracing = "0.1.44"
 tracing-subscriber = "0.3.23"
 

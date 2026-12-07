@@ -1,0 +1,33 @@
+[package]
+name = "{{px}}-core"
+description = "Core types of {{px}}: the base data shape, the error type{% if gpu %}, and the compute layer (kitchen-compute) with run-time device choice{% endif %}"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+authors.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[features]
+{%- if gpu %}
+# Every runtime by default: one feature set across the workspace, one build (CONTRIBUTING.md)
+default = ["wgpu", "cuda", "cpu"]
+# The compute layer (CubeCL) without choosing a runtime; off for crates that only need the types
+compute = ["kitchen-compute/compute"]
+wgpu = ["compute", "kitchen-compute/wgpu"]
+cpu = ["compute", "kitchen-compute/cpu"]
+cuda = ["compute", "kitchen-compute/cuda"]
+hip = ["compute", "kitchen-compute/hip"]
+{%- else %}
+default = []
+{%- endif %}
+# JSON Schema of the serialisable types, for documents that publish one
+schema = ["dep:schemars"]
+
+[dependencies]
+{%- if gpu %}
+kitchen-compute.workspace = true
+{%- endif %}
+schemars = { workspace = true, optional = true }
+serde.workspace = true
+thiserror.workspace = true

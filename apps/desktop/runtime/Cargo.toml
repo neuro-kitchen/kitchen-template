@@ -1,0 +1,32 @@
+[package]
+name = "{{px}}-app-runtime"
+description = "The {{px}} app's runtime side: the project's runtime (in-process or a paired server) and what differs between the desktop and a browser tab; no drawing"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+authors.workspace = true
+license.workspace = true
+repository.workspace = true
+publish = false
+
+[features]
+{%- if gpu %}
+default = ["wgpu", "cuda", "cpu"]
+wgpu = ["{{px}}-runtime/wgpu"]
+cpu = ["{{px}}-runtime/cpu"]
+cuda = ["{{px}}-runtime/cuda"]
+hip = ["{{px}}-runtime/hip"]
+{%- else %}
+default = []
+{%- endif %}
+
+[dependencies]
+{{px}}-core.workspace = true
+kitchen-client.workspace = true
+
+[target.'cfg(not(target_family = "wasm"))'.dependencies]
+{{px}}-runtime.workspace = true
+kitchen-server.workspace = true
+
+[target.'cfg(target_family = "wasm")'.dependencies]
+kitchen-web.workspace = true

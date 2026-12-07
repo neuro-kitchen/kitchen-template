@@ -1,5 +1,5 @@
 # Checks pull requests. Copied as is by the template (no project names): everything project-specific
-# comes from kitchen.toml through `cargo xtask`.
+# comes from the layout file (<px>.toml) through `cargo xtask`.
 #
 # GitHub runners have no GPU, so tests run on the CubeCL CPU runtime only (<PREFIX>_TEST_RUNTIMES=cpu;
 # CUDA and wgpu are compiled in but not exercised). The full suite on wgpu and CUDA runs locally on a
@@ -60,9 +60,9 @@ jobs:
           # Code is everything but documentation, the site, examples and recorded results
           code=$(echo "$files" | grep -vE '\.md$|^CITATION\.cff$|^docs/|^assets/|^playground/|^benchmarks/[^/]+/results/' || true)
           rust=false; python=false; docs=false
-          if echo "$code" | grep -qvE '^bindings/python/(python|tests)/|^pyproject\.toml$|^uv\.lock$|^$'; then rust=true; python=true; fi
-          if echo "$code" | grep -qE '^bindings/python/|^pyproject\.toml$|^uv\.lock$'; then python=true; fi
-          if echo "$files" | grep -qE '^docs/|^bindings/python/python/|^CHANGELOG\.md$'; then docs=true; fi
+          if echo "$code" | grep -qvE '^packages/python/(python|tests)/|^pyproject\.toml$|^uv\.lock$|^$'; then rust=true; python=true; fi
+          if echo "$code" | grep -qE '^packages/python/|^pyproject\.toml$|^uv\.lock$'; then python=true; fi
+          if echo "$files" | grep -qE '^docs/|^packages/python/python/|^CHANGELOG\.md$'; then docs=true; fi
           echo "rust=$rust python=$python docs=$docs"
           printf 'rust=%s\npython=%s\ndocs=%s\n' "$rust" "$python" "$docs" >> "$GITHUB_OUTPUT"
 
@@ -80,10 +80,11 @@ jobs:
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
         with:
           cache-directories: ~/.local/share/tracel
-      # Read only by a project that computes on the GPU (kitchen.toml `gpu`)
-      - name: Tests on the CPU runtime only (<PREFIX>_TEST_RUNTIMES=cpu, prefix from kitchen.toml)
+      # Read only by a project that computes on the GPU (the layout file (<px>.toml) `gpu`)
+      - name: Tests on the CPU runtime only (<PREFIX>_TEST_RUNTIMES=cpu, prefix from the layout file (<px>.toml))
         run: |
-          prefix=$(sed -n 's/^env_prefix *= *"\(.*\)"/\1/p' kitchen.toml)
+          layout=$(sed -n 's/^layout *= *"\(.*\)"/\1/p' Cargo.toml)
+          prefix=$(sed -n 's/^env_prefix *= *"\(.*\)"/\1/p' "$layout")
           echo "${prefix}_TEST_RUNTIMES=cpu" >> "$GITHUB_ENV"
       # The app's GUI stack (GPUI) builds against these system libraries on Linux
       - name: System libraries for the app
@@ -91,7 +92,7 @@ jobs:
           sudo apt-get update -q
           sudo apt-get install -y -q --no-install-recommends \
             libfontconfig-dev libfreetype-dev libwayland-dev libxkbcommon-dev libxkbcommon-x11-dev libx11-xcb-dev
-      - name: Every crate in its layer (kitchen.toml)
+      - name: Every crate in its layer (the layout file (<px>.toml))
         run: cargo xtask check-layers
       - name: Check the workspace
         run: cargo check --workspace --all-targets
@@ -115,16 +116,17 @@ jobs:
       - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
       - name: CPU runtime only
         run: |
-          prefix=$(sed -n 's/^env_prefix *= *"\(.*\)"/\1/p' kitchen.toml)
+          layout=$(sed -n 's/^layout *= *"\(.*\)"/\1/p' Cargo.toml)
+          prefix=$(sed -n 's/^env_prefix *= *"\(.*\)"/\1/p' "$layout")
           echo "${prefix}_RUNTIME=cpu" >> "$GITHUB_ENV"
           echo "${prefix}_TEST_RUNTIMES=cpu" >> "$GITHUB_ENV"
       - name: Development environment
         run: uv sync
       - name: Build and install the extension
-        working-directory: bindings/python
+        working-directory: packages/python
         run: uv run --project ../.. maturin develop --profile validate
       - name: Tests
-        run: uv run python -m pytest bindings/python/tests -q
+        run: uv run python -m pytest packages/python/tests -q
 
   docs:
     name: Docs (site builds)

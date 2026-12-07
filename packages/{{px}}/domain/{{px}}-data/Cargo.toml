@@ -1,0 +1,15 @@
+[package]
+name = "{{px}}-data"
+description = "{{px}}'s model (MVVM's Model): what flows on a pipeline edge, and the walk of a file in pieces that kitchen's engine runs ops over"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+authors.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[dependencies]
+{{px}}-core.workspace = true
+{{px}}-formats.workspace = true
+kitchen-engine.workspace = true
+serde_json.workspace = true
