@@ -58,7 +58,6 @@ layout = "{{px}}.toml"
 
 [workspace.dependencies]
 # ---- Workspace crates (path + version: publishable) ----
-{{px}}-hub = { path = "packages/hub/lib/{{px}}-hub", version = "0.0.1" }
 {{px}}-core = { path = "packages/{{px}}/lib/{{px}}-core", version = "0.0.1", default-features = false }
 {{px}}-ops = { path = "packages/{{px}}/lib/{{px}}-ops", version = "0.0.1", default-features = false }
 {{px}} = { path = "packages/{{px}}/lib/{{px}}", version = "0.0.1", default-features = false }
