@@ -37,7 +37,7 @@ git add -A && git commit -m "chore: project from kitchen-template 0.0.4"
 The `gpu` question decides how the project computes. Everything else (layers, contracts, front
 ends, CI) is the same.
 
-| | `gpu = true` (dsp-kitchen, lucem) | `gpu = false` (garnish, kitchen-orchestrate) |
+| | `gpu = true` (dsp-kitchen, lucem, garnish) | `gpu = false` (kitchen-orchestrate) |
 |---|---|---|
 | `<px>-core` | re-exports `kitchen-compute`; `Shape::device_len` checks the 32-bit limit | types and errors only |
 | `<px>-ops` | CubeCL kernels with their launchers, tested on every runtime | host functions over slices, tested against a reference |
