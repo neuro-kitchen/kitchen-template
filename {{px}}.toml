@@ -28,6 +28,8 @@ version = "0.0.4"
 # one feature set, so the build and the tests share what they compiled
 [build]
 profile = "validate"
+# What `cargo vr` starts
+run = "{{px}}-app"
 # Built by their own tools: the Python extension (maturin), the browser builds (wasm32, build.sh)
 exclude = ["{{px}}-py", "{{px}}-app-web", "{{px}}-engine-web"]
 # The desktop binary has no tests of its own (its UI tests are {{px}}-app-views')

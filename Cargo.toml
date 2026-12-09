@@ -86,6 +86,8 @@ kitchen-server = { git = "https://github.com/neuro-kitchen/kitchen", branch = "v
 kitchen-network = { git = "https://github.com/neuro-kitchen/kitchen", branch = "versions/v0.0.16" }
 kitchen-web = { git = "https://github.com/neuro-kitchen/kitchen", branch = "versions/v0.0.16" }
 kitchen-downloads = { git = "https://github.com/neuro-kitchen/kitchen", branch = "versions/v0.0.16" }
+# cargo vb | vt | vc (xtask only, never published)
+kitchen-xtask = { git = "https://github.com/neuro-kitchen/kitchen", branch = "versions/v0.0.16" }
 kitchen-ui = { git = "https://github.com/neuro-kitchen/kitchen", branch = "versions/v0.0.16" }
 kitchen-shell = { git = "https://github.com/neuro-kitchen/kitchen", branch = "versions/v0.0.16" }
 kitchen-pipeline = { git = "https://github.com/neuro-kitchen/kitchen", branch = "versions/v0.0.16" }
